@@ -199,6 +199,39 @@ def main() -> int:
             [])
         if shots:                                             # the popup in its quiet state
             popup_shot(f"chrome-extension://{ext_id}/popup.html?tab=999999", shots / "ext-popup-quiet.png")
+
+        # The on/off switch in the popup: off silences everything, on brings the warnings back.
+        def check(name, ok, detail=""):
+            print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
+            if not ok:
+                failures.append(name)
+
+        pop = chrome.open(f"chrome-extension://{ext_id}/popup.html?tab=999999")
+        time.sleep(0.6)
+        check("switch-starts-on", chrome.js(pop, "document.querySelector('#power').getAttribute('aria-checked')") == "true")
+        chrome.js(pop, "document.querySelector('#power').click()")
+        time.sleep(0.8)
+        check("switch-off-popup", chrome.js(pop, "document.querySelector('#headline').textContent") == "Vacine Watch is off"
+              and chrome.js(pop, "document.querySelector('#power').getAttribute('aria-checked')") == "false")
+        check("switch-off-badge", chrome.js(sw, "chrome.action.getBadgeText({})") == "off")
+        check("switch-off-clears", not [k for k in (chrome.js(sw, "chrome.storage.session.get(null)") or {}) if k.startswith("tab")],
+              "warnings collected before are cleared")
+        if shots:
+            chrome.shot(pop, shots / "ext-popup-off.png", 372, int(chrome.js(pop, "document.body.getBoundingClientRect().height")))
+        seen_tabs.clear()
+        off_page = run("off-login", "login.html",
+                       lambda s: chrome.type(s, "#pw", "correct-horse-42"),
+                       [])
+        check("switch-off-no-box", chrome.js(off_page, "document.querySelectorAll('body > div[style*=\"2147483647\"]').length") == 0,
+              "no warning box on the page")
+        chrome.js(pop, "document.querySelector('#power').click()")
+        time.sleep(0.8)
+        check("switch-on-badge", chrome.js(sw, "chrome.action.getBadgeText({})") == "")
+        on_page = run("on-again-login", "login.html",
+                      lambda s: chrome.type(s, "#pw", "correct-horse-42"),
+                      [("exfil", "password")])
+        check("switch-on-box", chrome.js(on_page, "document.querySelectorAll('body > div[style*=\"2147483647\"]').length") == 1,
+              "the warning box is back")
     finally:
         chrome.close()
         shutil.rmtree(profile, ignore_errors=True)

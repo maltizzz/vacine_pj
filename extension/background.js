@@ -3,7 +3,8 @@
 "use strict";
 importScripts("messages.js");
 
-const RED = "#d63a2f";
+const RED = "#c4402f";
+const OFF = "#5f7a66";      // sage: the badge while the extension is switched off
 const key = (tabId) => "tab" + tabId;
 const pair = (page, dest) => page + ">" + dest;
 
@@ -15,14 +16,30 @@ async function tabSignals(tabId) {
   return (await chrome.storage.session.get(key(tabId)))[key(tabId)] || [];
 }
 
+// The on/off switch in the popup. On unless the user turned it off; the choice is kept across restarts.
+async function isOn() {
+  return (await chrome.storage.local.get("enabled")).enabled !== false;
+}
+
 async function paint(tabId, signals) {
+  const on = await isOn();
   try {
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: RED });
-    await chrome.action.setBadgeText({ tabId, text: signals.length ? String(signals.length) : "" });
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: on ? RED : OFF });
+    await chrome.action.setBadgeText({ tabId, text: !on ? "off" : signals.length ? String(signals.length) : "" });
   } catch (_) { /* tab closed */ }
 }
 
+// The badge of every tab, and the default one that new tabs get.
+async function paintAll() {
+  const on = await isOn();
+  await chrome.action.setBadgeBackgroundColor({ color: on ? RED : OFF });
+  await chrome.action.setBadgeText({ text: on ? "" : "off" });
+  await chrome.action.setTitle({ title: on ? "Vacine Watch" : "Vacine Watch (off)" });
+  for (const tab of await chrome.tabs.query({})) await paint(tab.id, on ? await tabSignals(tab.id) : []);
+}
+
 async function onSignal(signal, tab) {
+  if (!(await isOn())) return;
   const trust = (await chrome.storage.local.get("trust")).trust || {};
   if (signal.type === "exfil" && trust[pair(signal.page, signal.dest)]) return;
 
@@ -49,7 +66,21 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     return;
   }
   if (m.kind === "get") {
-    tabSignals(m.tabId).then((signals) => reply({ signals: signals.map((s) => ({ ...s, text: describeSignal(s) })) }));
+    Promise.all([m.tabId == null ? [] : tabSignals(m.tabId), isOn()]).then(([signals, on]) =>
+      reply({ on, signals: on ? signals.map((s) => ({ ...s, text: describeSignal(s) })) : [] }));
+    return true;
+  }
+  if (m.kind === "power") {
+    serial(async () => {
+      const on = m.on !== false;
+      await chrome.storage.local.set({ enabled: on });
+      if (!on) {                                           // warnings collected so far would only go stale
+        const stored = await chrome.storage.session.get(null);
+        await chrome.storage.session.remove(Object.keys(stored).filter((k) => k.startsWith("tab")));
+      }
+      await paintAll();
+      reply({ ok: true, on });
+    });
     return true;
   }
   if (m.kind === "clear") {
@@ -80,6 +111,8 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 // First install: open the short guide once, so nobody has to guess what a silent extension does.
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });
+  paintAll();
 });
+chrome.runtime.onStartup.addListener(paintAll);           // the "off" badge does not survive a browser restart by itself
 
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(key(tabId)));

@@ -129,6 +129,9 @@ It warns, with an in-page notice, a system notification and a badge, when:
 It stays silent otherwise: known payment and identity providers are expected destinations, a documentation page copying
 the command it displays is normal, and you can mark any site-to-destination pair as expected.
 
+The popup has an on/off switch. While it is off the badge reads "off", signals are dropped and no warning is shown;
+the choice is kept across restarts.
+
 Permissions are `storage` and `notifications` only. Signals contain the kind of data, the channel and the hostnames,
 never the typed values. The extension makes no network requests.
 

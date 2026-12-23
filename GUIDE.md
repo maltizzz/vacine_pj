@@ -99,6 +99,13 @@ It warns you only when a page does one of these:
 
 Click the Vacine Watch icon. A green dot means nothing risky was seen on this tab.
 
+### Turn it off or on
+
+Click the Vacine Watch icon, then the switch at the top right of the small window.
+
+- **Off:** the icon says "off". No page is watched and no warnings appear. Warnings it had already collected are cleared.
+- **On:** click the same switch again. It stays the way you left it, also after you restart Chrome.
+
 ### See it work, safely
 
 In Terminal, in the `vacine` folder:

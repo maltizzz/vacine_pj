@@ -26,7 +26,20 @@
     };
   }
 
+  // The on/off switch (popup). While off, nothing is forwarded and no warning is drawn.
+  let on = true;
+  let whenOff = () => {};
+  try {
+    chrome.storage.local.get("enabled").then((v) => { on = v.enabled !== false; }).catch(() => {});
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !changes.enabled) return;
+      on = changes.enabled.newValue !== false;
+      if (!on) whenOff();
+    });
+  } catch (_) { /* extension reloaded */ }
+
   function forward(e) {
+    if (!on) return;
     const signal = clean(e.detail);
     if (!signal) return;
     try { chrome.runtime.sendMessage({ kind: "signal", signal }).catch(() => {}); } catch (_) { /* extension reloaded */ }
@@ -46,21 +59,24 @@
   const CSS = `
     .stack { display: flex; flex-direction: column; gap: 10px; width: 340px; max-width: calc(100vw - 32px);
              font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .card { background: #1b1b19; color: #f2f2ee; border-radius: 12px; padding: 14px 16px;
-            box-shadow: 0 10px 34px rgba(0,0,0,.35); border-left: 4px solid #f0675c; }
+    .card { background: #102f27; color: #f2ebdd; border-radius: 12px; padding: 14px 16px;
+            box-shadow: 0 10px 34px rgba(8,26,21,.45); border-left: 4px solid #f0675c; }
     p { margin: 0; }
     .title { font-weight: 650; margin-bottom: 4px; }
-    .body { color: #c9c9c2; }
+    .body { color: #b9c9bd; }
     .advice { margin-top: 8px; }
     .row { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
     button { font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 7px; cursor: pointer;
-             border: 1px solid #4a4a45; background: transparent; color: #f2f2ee; }
-    button.primary { background: #f2f2ee; color: #1b1b19; border-color: #f2f2ee; }`;
+             border: 1px solid #3c6a57; background: transparent; color: #f2ebdd; }
+    button.primary { background: #f2ebdd; color: #102f27; border-color: #f2ebdd; }`;
 
   let host = null;
   let stack = null;      // kept here because a closed shadow root is not reachable from the page (or from us) later
 
+  whenOff = () => { if (stack) stack.replaceChildren(); };   // switched off: take down any warning still showing
+
   function toast(m) {
+    if (!on) return;
     if (!host) {
       host = document.createElement("div");
       host.style.cssText = "all:initial;position:fixed;top:16px;right:16px;z-index:2147483647;";

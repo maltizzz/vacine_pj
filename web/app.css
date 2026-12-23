@@ -1,19 +1,26 @@
+/* Palette: Ivory #f2ebdd, Sage #78947f, Emerald #185844, Forest #102f27, Antique Gold #b08a4f.
+   Light: ivory page, forest text, emerald buttons. Dark: forest page, ivory text, gold buttons.
+   The three lights stay red, yellow and green: they carry the meaning, so they are brighter than the theme greens.
+   --red-ink and --green-ink are the same hues darkened for use as text. */
 :root {
-  --bg: #fbfbfa; --fg: #1c1c1a; --muted: #6b6b66; --line: #e4e4df; --card: #ffffff; --code: #f3f3ef;
-  --red: #d63a2f; --yellow: #e0a100; --green: #2a9d4b; --skip: #b5b5ae; --accent: #1c1c1a;
+  --bg: #f2ebdd; --fg: #102f27; --muted: #4d6657; --line: #d8cdb6; --card: #faf6ed; --code: #e8dfcc;
+  --red: #c4402f; --yellow: #dba400; --green: #27904f; --skip: #857f66; --accent: #185844;
+  --gold: #b08a4f; --gold-ink: #7a5a22; --red-ink: #b93826; --green-ink: #1f7a45;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141413; --fg: #ecece8; --muted: #9a9a93; --line: #2c2c29; --card: #1b1b19; --code: #232321;
-          --red: #f0675c; --yellow: #f0be3c; --green: #4cc26e; --skip: #5d5d57; --accent: #ecece8; }
+  :root { --bg: #0c241e; --fg: #f2ebdd; --muted: #a3b8a8; --line: #23493d; --card: #102f27; --code: #173b31;
+          --red: #f0675c; --yellow: #f0be3c; --green: #4cc26e; --skip: #5d8271; --accent: #c9a868;
+          --gold: #c9a868; --gold-ink: #d8bb80; --red-ink: #f0675c; --green-ink: #4cc26e; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg);
        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; }
 
-header { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+header { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-bottom: 18px;
+         border-bottom: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); }
+h1 { font-size: 20px; font-weight: 650; letter-spacing: 0.01em; margin: 0; }
 #scan-form { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 280px; }
 #scan-form label { color: var(--muted); font-size: 13px; }
 #path { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px;
@@ -43,11 +50,11 @@ details > summary { display: flex; align-items: center; gap: 14px; padding: 14px
 details > summary::-webkit-details-marker { display: none; }
 .cat-name { font-weight: 550; flex: 1; }
 .cat-note { color: var(--muted); font-size: 13px; text-align: right; }
-.chev { color: var(--muted); transition: transform .15s; font-size: 12px; }
+.chev { color: var(--gold-ink); transition: transform .15s; font-size: 12px; }
 details[open] .chev { transform: rotate(90deg); }
 
 .body { padding: 2px 4px 22px 30px; }
-.body h3 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+.body h3 { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink);
            margin: 18px 0 6px; }
 .body h3:first-child { margin-top: 0; }
 .lede { color: var(--muted); margin: 0 0 4px; font-size: 14px; }
@@ -67,19 +74,19 @@ details[open] .chev { transform: rotate(90deg); }
 .evidence li { white-space: pre; }
 .evidence li.more { color: var(--muted); }
 .solution { margin: 8px 0 0; font-size: 14px; }
-.solution::before { content: "→ "; color: var(--muted); }
+.solution::before { content: "→ "; color: var(--gold-ink); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; align-items: center; }
 .actions button { padding: 5px 11px; font-size: 12.5px; }
 .cmd { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 5px 9px;
        border-radius: 6px; overflow-x: auto; white-space: pre; max-width: 100%; }
-.applied { color: var(--green); font-size: 13px; }
-.failed { color: var(--red); font-size: 13px; }
+.applied { color: var(--green-ink); font-size: 13px; }
+.failed { color: var(--red-ink); font-size: 13px; }
 .doc a { color: inherit; font-size: 13px; }
 
 footer { margin-top: 28px; color: var(--muted); font-size: 12.5px; }
 dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg);
          max-width: 440px; padding: 22px; }
-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog::backdrop { background: rgba(16, 47, 39, .5); }
 dialog h2 { font-size: 16px; margin: 0 0 8px; }
 dialog p { margin: 0 0 18px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .row { display: flex; justify-content: flex-end; gap: 8px; }
@@ -108,7 +115,7 @@ dialog p { margin: 0 0 18px; color: var(--muted); font-size: 14px; overflow-wrap
 #browser-list li.up { color: var(--muted); }
 #browser-list li.empty { color: var(--muted); cursor: default; }
 .or { margin-left: 12px; }
-.problem { color: var(--red); font-size: 14px; }
+.problem { color: var(--red-ink); font-size: 14px; }
 button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 body.dropping::after { content: "Drop the folder to scan it"; position: fixed; inset: 12px; display: grid; place-items: center;
                        border: 2px dashed var(--muted); border-radius: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -120,7 +127,7 @@ header > #help-btn { color: var(--muted); font-size: 13px; white-space: nowrap; 
 .steps li { margin: 9px 0; padding-left: 4px; }
 .dot.inline { margin: 0 3px 0 6px; vertical-align: 1px; }
 #help { width: 520px; max-width: calc(100vw - 32px); }
-#help h3 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+#help h3 { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink); margin: 18px 0 8px; }
 #help .steps { margin-bottom: 0; font-size: 14px; }
 .legend { list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .legend li { display: flex; align-items: center; gap: 10px; margin: 6px 0; }

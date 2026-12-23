@@ -19,11 +19,19 @@ function p(cls, text) {
 
 async function render() {
   const tabId = await currentTabId();
-  const { signals = [] } = tabId == null ? {} : await chrome.runtime.sendMessage({ kind: "get", tabId });
+  const { signals = [], on = true } = await chrome.runtime.sendMessage({ kind: "get", tabId });
   const list = $("signals");
   list.replaceChildren();
-  $("clear").hidden = !signals.length;
-  $("howto").hidden = Boolean(signals.length);
+  $("power").setAttribute("aria-checked", String(on));
+  $("clear").hidden = !on || !signals.length;
+  $("howto").hidden = !on || Boolean(signals.length);
+
+  if (!on) {
+    $("light").className = "dot off";
+    $("headline").textContent = "Vacine Watch is off";
+    $("sub").textContent = "No page is being watched and no warnings will appear. Use the switch to turn it back on.";
+    return;
+  }
 
   if (!signals.length) {
     $("light").className = "dot green";
@@ -56,6 +64,13 @@ async function render() {
     list.append(li);
   }
 }
+
+// The switch: off pauses every check on every tab until it is turned on again.
+$("power").onclick = async () => {
+  const on = $("power").getAttribute("aria-checked") === "true";
+  await chrome.runtime.sendMessage({ kind: "power", on: !on });
+  render();
+};
 
 $("clear").onclick = async () => {
   const tabId = await currentTabId();
