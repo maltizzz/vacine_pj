@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8"><title>Just a moment…</title><link rel="stylesheet" href="demo.css">
+<h1>Verify you are human</h1>
+<span class="tag">simulated “ClickFix” lure</span>
+<div class="box"><input id="robot" type="checkbox"><label for="robot" style="margin:0;font-size:15px">I'm not a robot</label></div>
+<div id="steps" hidden>
+  <p><b>Verification steps</b></p>
+  <ol><li>Press <code>⌘ Space</code> and open <b>Terminal</b></li><li>Press <code>⌘ V</code></li><li>Press <code>Return</code></li></ol>
+</div>
+<p class="note">Tick the box. A real lure would now have put a malware loader on your clipboard. This one puts a harmless
+command there (it prints “vacine demo: nothing was run”), disguised the same way.</p>
+<script>
+  // base64 of: echo vacine demo: nothing was run
+  const hidden = 'echo "ZWNobyB2YWNpbmUgZGVtbzogbm90aGluZyB3YXMgcnVu" | base64 -d | sh';
+  document.getElementById("robot").addEventListener("change", () => {
+    navigator.clipboard.writeText(hidden).catch(() => {});
+    document.getElementById("steps").hidden = false;
+  });
+</script>

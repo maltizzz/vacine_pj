@@ -1,0 +1,66 @@
+// Vacine Watch: popup. Shows what was detected on the current tab; green and empty when nothing was.
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+async function currentTabId() {
+  const forced = new URLSearchParams(location.search).get("tab");     // lets the popup be opened as a page for testing
+  if (forced) return Number(forced);
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab ? tab.id : null;
+}
+
+function p(cls, text) {
+  const n = document.createElement("p");
+  n.className = cls;
+  n.textContent = text;
+  return n;
+}
+
+async function render() {
+  const tabId = await currentTabId();
+  const { signals = [] } = tabId == null ? {} : await chrome.runtime.sendMessage({ kind: "get", tabId });
+  const list = $("signals");
+  list.replaceChildren();
+  $("clear").hidden = !signals.length;
+  $("howto").hidden = Boolean(signals.length);
+
+  if (!signals.length) {
+    $("light").className = "dot green";
+    $("headline").textContent = "Nothing risky detected on this tab";
+    $("sub").textContent = "Vacine Watch is on and watching this page.";
+    return;
+  }
+  $("light").className = "dot red";
+  $("headline").textContent = signals.length === 1 ? "1 warning on this tab" : `${signals.length} warnings on this tab`;
+  $("sub").textContent = "";
+
+  for (const s of signals.slice().reverse()) {
+    const li = document.createElement("li");
+    li.append(p("title", s.text.title), p("body", s.text.body), p("advice", s.text.advice));
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const when = document.createElement("span");
+    when.textContent = new Date(s.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    meta.append(when);
+    if (s.type === "exfil" && s.dest.includes(".")) {
+      const trust = document.createElement("button");
+      trust.textContent = `Expected: trust ${s.dest} here`;
+      trust.onclick = async () => {
+        await chrome.runtime.sendMessage({ kind: "trust", tabId, page: s.page, dest: s.dest });
+        render();
+      };
+      meta.append(trust);
+    }
+    li.append(meta);
+    list.append(li);
+  }
+}
+
+$("clear").onclick = async () => {
+  const tabId = await currentTabId();
+  await chrome.runtime.sendMessage({ kind: "clear", tabId });
+  render();
+};
+
+render();

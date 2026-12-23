@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><title>Vacine Watch demo</title><link rel="stylesheet" href="demo.css">
+<h1>Vacine Watch demo pages</h1>
+<span class="tag">simulation, everything stays on this computer</span>
+<p>Load the extension, then open each page and follow the one instruction on it.</p>
+<ul>
+  <li><a href="login.html">Sign-in page with a skimmer</a>: the extension should warn that the password is leaving.</li>
+  <li><a href="checkout.html">Checkout page with a skimmer</a>: the extension should warn that the card number is leaving.</li>
+  <li><a href="verify.html">Fake “verify you are human” page</a>: the extension should warn about the clipboard.</li>
+  <li><a href="safe.html">An ordinary page</a>: the extension should stay silent.</li>
+</ul>
+<p class="note">The “attacker” is <code>127.0.0.1:8378</code> on your own machine. It discards what it receives.
+The card number to use is the public test number <code>4242 4242 4242 4242</code>.</p>

@@ -1,0 +1,62 @@
+"""Regenerates cases/NN-<id>.md and the case table in README.md from cases/catalog.json."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CAT = json.loads((ROOT / "cases" / "catalog.json").read_text(encoding="utf-8"))
+
+
+def bullets(items):
+    return "\n".join(f"- {i}" for i in items)
+
+
+def case_doc(n, c):
+    parts = [f"# {n:02d}. {c['name']}", "", c["summary"], "",
+             "## Types of risk", "", bullets(c["risk_types"]), "",
+             "## Root causes", "", bullets(c["root_causes"]), "",
+             "## Solutions", "", bullets(c["solutions"]), "",
+             "## How vacine evaluates it", ""]
+    if c["scanner_checks"]:
+        parts += ["Scanner (`python3 -m vacine`):", "", bullets(c["scanner_checks"]), ""]
+    if c["extension_checks"]:
+        parts += ["Browser extension (Vacine Watch):", "", bullets(c["extension_checks"]), ""]
+    parts += ["## Sources", "",
+              f"Collected by web search on {CAT['researched']}. Figures quoted above come from these pages or from "
+              "press coverage of them and were not checked against the full primary reports; confirm before citing.", "",
+              bullets(f"[{s['title']}]({s['url']})" for s in c["sources"]), "",
+              "---", "Generated from `cases/catalog.json` by `tools/build_docs.py`. Edit the catalog, not this file.", ""]
+    return "\n".join(parts)
+
+
+def table():
+    rows = ["| # | Case | Root causes | Solutions | Checked by |", "|---|---|---|---|---|"]
+    for n, c in enumerate(CAT["cases"], 1):
+        by = " + ".join(x for x, has in (("scanner", c["scanner_checks"]), ("extension", c["extension_checks"])) if has)
+        rows.append(f"| {n} | [{c['name']}](cases/{n:02d}-{c['id']}.md) | {'; '.join(c['root_causes'][:2])} | "
+                    f"{'; '.join(c['solutions'][:2])} | {by} |")
+    return "\n".join(rows)
+
+
+def main():
+    for old in (ROOT / "cases").glob("[0-9][0-9]-*.md"):
+        old.unlink()
+    for n, c in enumerate(CAT["cases"], 1):
+        (ROOT / "cases" / f"{n:02d}-{c['id']}.md").write_text(case_doc(n, c), encoding="utf-8")
+    # The web page reads the catalog as a script, so it also works when opened as a plain file.
+    slim = [{k: c[k] for k in ("id", "name", "summary", "risk_types", "root_causes", "solutions", "extension_checks")}
+            for c in CAT["cases"]]
+    (ROOT / "web" / "catalog.js").write_text(
+        "// Generated from cases/catalog.json by tools/build_docs.py. Do not edit.\n"
+        "window.VACINE_CATALOG = " + json.dumps(slim, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+    readme = ROOT / "README.md"
+    if readme.exists():
+        text = readme.read_text(encoding="utf-8")
+        text = re.sub(r"(<!-- cases:start -->\n).*?(<!-- cases:end -->)", lambda m: m.group(1) + table() + "\n" + m.group(2),
+                      text, flags=re.S)
+        readme.write_text(text, encoding="utf-8")
+    print(f"wrote {len(CAT['cases'])} case documents and the README table")
+
+
+if __name__ == "__main__":
+    main()

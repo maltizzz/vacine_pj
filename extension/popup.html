@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vacine Watch</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <span id="light" class="dot"></span>
+  <h1 id="headline">Checking…</h1>
+</header>
+<p id="sub"></p>
+<ul id="signals"></ul>
+<ul id="howto" hidden>
+  <li>Just browse. There is nothing to set up.</li>
+  <li>If a page does something risky, a warning box appears on the page and this icon shows a red number.</li>
+  <li>When warned: stop typing, do not paste, read the warning.</li>
+</ul>
+<footer>
+  <button id="clear" type="button" hidden>Clear</button>
+  <a id="guide" href="guide.html" target="_blank" rel="noopener">How to use</a>
+  <span>Nothing leaves your browser.</span>
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

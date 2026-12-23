@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may load only its own files and talk only to its own origin. No third-party code, no uploads. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>vacine</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>vacine</h1>
+    <form id="scan-form">
+      <input id="path" type="text" spellcheck="false" autocomplete="off" aria-label="Folder to scan"
+             placeholder="leave empty to check only this machine" hidden>
+      <span id="picked" hidden></span>
+      <button id="choose" type="button" class="quiet">Choose folder…</button>
+      <button id="scan-btn" type="submit" hidden>Scan</button>
+    </form>
+    <button id="help-btn" type="button" class="link">How to use</button>
+  </header>
+
+  <section id="welcome" hidden>
+    <h2>Check a folder for security risks</h2>
+    <ol class="steps">
+      <li><b>Choose a folder.</b> Click the button and pick a project folder, or drag the folder onto this page.
+          If Chrome asks whether this page may view the files, allow it.</li>
+      <li><b>Read the lights.</b> One light per kind of attack:
+          <span class="dot small red inline"></span> fix now,
+          <span class="dot small yellow inline"></span> take a look,
+          <span class="dot small green inline"></span> fine.</li>
+      <li><b>Click a row.</b> It opens to show what was found, why it matters and how to fix it.</li>
+    </ol>
+    <p><button id="choose-big" type="button">Choose folder…</button>
+       <span class="fine or">or drop a folder anywhere on this page</span></p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <p class="fine">Nothing is uploaded: the files are read by this page and stay on your computer.</p>
+    <p class="fine">Chooser not opening? <button id="choose-classic" type="button" class="link">Use the basic folder picker</button></p>
+  </section>
+
+  <section id="summary" aria-live="polite" hidden>
+    <div id="lights" role="img" aria-label="Category lights"></div>
+    <p id="status"></p>
+  </section>
+
+  <ol id="categories"></ol>
+
+  <footer>
+    <p id="foot"></p>
+  </footer>
+</main>
+
+<dialog id="confirm">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <div class="row">
+    <button id="confirm-no" type="button" class="quiet">Cancel</button>
+    <button id="confirm-yes" type="button">Do it</button>
+  </div>
+</dialog>
+
+<dialog id="help">
+  <h2>How to use vacine</h2>
+  <ol class="steps">
+    <li><b>Choose a folder.</b> Click “Choose folder…” and pick a project folder, or drag the folder onto the page.
+        If Chrome asks whether this page may view the files, allow it.</li>
+    <li><b>Read the lights.</b> There is one light for each kind of attack.</li>
+    <li><b>Click a row.</b> It opens to show what was found, why it matters and how to fix it.
+        Some findings have a button that fixes them for you; it always asks first.</li>
+    <li><b>Scan again</b> after fixing something to see the light change.</li>
+  </ol>
+  <h3>What the lights mean</h3>
+  <ul class="legend">
+    <li><span class="dot red"></span><span><b>Red.</b> A real problem. Fix it now.</span></li>
+    <li><span class="dot yellow"></span><span><b>Yellow.</b> A weak spot, or something a person should look at.</span></li>
+    <li><span class="dot green"></span><span><b>Green.</b> Everything checked here is fine.</span></li>
+    <li><span class="dot skip"></span><span><b>Empty circle.</b> Not checked. <span id="help-skip"></span></span></li>
+  </ul>
+  <h3>Good to know</h3>
+  <ul class="plain">
+    <li>Nothing is uploaded. Your files stay on your computer.</li>
+    <li>Secrets are never shown in full, only the first four characters.</li>
+    <li id="help-mode"></li>
+    <li>For protection while you browse, add the Vacine Watch extension: open <code>chrome://extensions</code>, turn on
+        Developer mode, click “Load unpacked” and choose the <code>extension</code> folder.</li>
+  </ul>
+  <div class="row"><button id="help-close" type="button">Got it</button></div>
+</dialog>
+
+<dialog id="browser">
+  <h2>Choose a folder</h2>
+  <p id="browser-path" class="crumbs"></p>
+  <ul id="browser-list"></ul>
+  <div class="row">
+    <button id="browser-cancel" type="button" class="quiet">Cancel</button>
+    <button id="browser-use" type="button">Scan this folder</button>
+  </div>
+</dialog>
+
+<input id="fallback" type="file" webkitdirectory hidden>
+<div id="toast" role="status"></div>
+<script src="catalog.js"></script>
+<script src="scan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

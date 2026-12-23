@@ -1,0 +1,27 @@
+:root { --bg: #fbfbfa; --fg: #1c1c1a; --muted: #6b6b66; --line: #e4e4df; --card: #ffffff; --code: #f3f3ef;
+        --red: #d63a2f; --yellow: #e0a100; --green: #2a9d4b; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141413; --fg: #ecece8; --muted: #9a9a93; --line: #2c2c29; --card: #1b1b19; --code: #232321;
+          --red: #f0675c; --yellow: #f0be3c; --green: #4cc26e; }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 56px 24px 72px; }
+h1 { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; margin: 10px 0 8px; }
+h2 { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 38px 0 12px; }
+.lede { font-size: 18px; margin: 0; }
+.tag { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; padding: 4px 12px;
+       border: 1px solid var(--line); border-radius: 999px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.green { background: var(--green); }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--muted); }
+.cards b { display: block; color: var(--fg); margin-bottom: 2px; }
+.steps { margin: 0; padding-left: 24px; }
+.steps > li { margin: 10px 0; padding-left: 4px; }
+.steps ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.plain { margin: 0; padding-left: 20px; } .plain li { margin: 8px 0; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 2px 6px; border-radius: 5px; }
+.fine { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.icon { display: inline-flex; gap: 2px; align-items: center; background: #1b1b19; padding: 4px 5px; border-radius: 5px; vertical-align: -2px; }
+.icon i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+.icon i:nth-child(1) { background: #d63a2f; } .icon i:nth-child(2) { background: #e0a100; } .icon i:nth-child(3) { background: #2a9d4b; }

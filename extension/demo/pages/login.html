@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8"><title>Sign in · Demo Shop</title><link rel="stylesheet" href="demo.css">
+<h1>Sign in</h1>
+<span class="tag">simulated skimmer on this page</span>
+<form method="post" action="/session">
+  <label for="user">Email</label><input id="user" name="user" autocomplete="username" value="demo@example.com">
+  <label for="pw">Password</label><input id="pw" name="pw" type="password" autocomplete="current-password">
+  <button>Sign in</button>
+</form>
+<p class="note">Type any made-up password of 6+ characters. A third-party “analytics” script on this page copies it to
+another host as you type, which is what a real skimmer does.</p>
+<script src="skimmer.js"></script>

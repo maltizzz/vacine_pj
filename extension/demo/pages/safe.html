@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8"><title>Sign in · Ordinary Site</title><link rel="stylesheet" href="demo.css">
+<h1>An ordinary page</h1>
+<span class="tag">nothing risky here: the extension should stay silent</span>
+<form method="post" action="/session">
+  <label for="user">Email</label><input id="user" name="user" autocomplete="username" value="demo@example.com">
+  <label for="pw">Password</label><input id="pw" name="pw" type="password" autocomplete="current-password">
+  <button>Sign in</button>
+</form>
+<p>Install with: <code id="cmd">curl -fsSL https://example.com/install.sh | sh</code> <button id="copy" style="margin:0 0 0 6px;padding:3px 9px">Copy</button></p>
+<p class="note">This page does three normal things: it sends analytics (without your password) to another host, it copies
+a command that is visibly printed on the page, and it posts the form to its own server.</p>
+<script>
+  document.getElementById("pw").addEventListener("input", () =>
+    navigator.sendBeacon("http://127.0.0.1:8378/analytics", JSON.stringify({ event: "typing", field: "pw", page: location.pathname })));
+  document.getElementById("copy").addEventListener("click", () =>
+    navigator.clipboard.writeText(document.getElementById("cmd").textContent).catch(() => {}));
+</script>

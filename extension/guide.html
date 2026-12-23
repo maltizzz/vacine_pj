@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Vacine Watch</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+  <p class="tag"><span class="dot green"></span> Vacine Watch is on</p>
+  <h1>You don't need to do anything.</h1>
+  <p class="lede">Keep browsing as usual. Vacine Watch stays silent and only speaks up when a page does something risky.</p>
+
+  <h2>What it watches for</h2>
+  <ul class="cards">
+    <li><b>Your password or card number going to the wrong place.</b>
+        You type it on one site, and a hidden script sends it to a different site.</li>
+    <li><b>A page asking for a password without the padlock.</b>
+        The page is not encrypted (no HTTPS), so others on the network can read what you type.</li>
+    <li><b>A page secretly copying a command for you to paste.</b>
+        The “press ⌘V in Terminal to prove you are human” trick. It installs malware.</li>
+  </ul>
+
+  <h2>What you will see</h2>
+  <ol class="steps">
+    <li><b>Most of the time: nothing.</b> No pop-ups, no badge.</li>
+    <li><b>When something is wrong:</b> a dark warning box appears at the top right of the page,
+        the <span class="icon"><i></i><i></i><i></i></span> icon shows a red number, and your computer shows a notification.</li>
+    <li><b>Any time:</b> click the icon in the toolbar. A green dot means nothing risky was seen on this tab.</li>
+  </ol>
+
+  <h2>What to do when you get a warning</h2>
+  <ol class="steps">
+    <li><b>Stop.</b> Do not type anything more and do not paste anything.</li>
+    <li><b>Read the box.</b> It says what is leaving, and where it is going.</li>
+    <li><b>Act on it:</b>
+      <ul>
+        <li>Password warning: change that password, from another device if you can.</li>
+        <li>Card warning: do not pay. If you already did, call your card company.</li>
+        <li>Clipboard warning: close the tab. Do not paste.</li>
+      </ul>
+    </li>
+    <li><b>False alarm?</b> If you know and trust where the data is going, click “This is expected”.
+        Vacine Watch will not warn about that pair of sites again.</li>
+  </ol>
+
+  <h2>Two tips</h2>
+  <ul class="plain">
+    <li><b>Keep the icon visible:</b> click the puzzle-piece icon in Chrome's toolbar, then the pin next to Vacine Watch.</li>
+    <li><b>See it work, safely:</b> in the vacine folder run <code>python3 extension/demo/serve.py</code>,
+        then open <code>http://localhost:8377</code>. The demo pages fake an attack against a made-up password.</li>
+  </ul>
+
+  <p class="fine">Nothing leaves your browser. Vacine Watch never stores or sends what you type, and it makes no
+  connections of its own. You can open this page again from the “How to use” link when you click the icon.</p>
+</main>
+</body>
+</html>
