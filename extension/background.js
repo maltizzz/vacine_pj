@@ -3,8 +3,8 @@
 "use strict";
 importScripts("messages.js");
 
-const RED = "#c4402f";
-const OFF = "#5f7a66";      // sage: the badge while the extension is switched off
+const RED = "#d63a2f";
+const OFF = "#6b6b66";      // grey: the badge while the extension is switched off
 const key = (tabId) => "tab" + tabId;
 const pair = (page, dest) => page + ">" + dest;
 

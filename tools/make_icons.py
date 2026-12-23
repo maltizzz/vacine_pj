@@ -1,11 +1,11 @@
-"""Draws the extension icons (three traffic-light dots on a forest-green tile) with the standard library only."""
+"""Draws the extension icons (three traffic-light dots on a dark tile) with the standard library only."""
 import struct
 import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "extension" / "icons"
-TILE = (16, 47, 39)           # Forest #102f27
-DOTS = [(216, 80, 63), (224, 161, 0), (63, 180, 104)]
+TILE = (27, 27, 25)
+DOTS = [(214, 58, 47), (224, 161, 0), (42, 157, 75)]
 SS = 4  # supersampling
 
 

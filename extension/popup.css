@@ -1,9 +1,6 @@
-/* Palette: Ivory #f2ebdd, Sage #78947f, Emerald #185844, Forest #102f27, Antique Gold #b08a4f. */
-:root { --bg: #f2ebdd; --fg: #102f27; --muted: #4d6657; --line: #d8cdb6; --red: #c4402f; --green: #27904f;
-        --accent: #185844; --off: #857f66; --gold: #b08a4f; color-scheme: light dark; }
+:root { --bg: #fbfbfa; --fg: #1c1c1a; --muted: #6b6b66; --line: #e4e4df; --red: #d63a2f; --green: #2a9d4b; --off: #8a8a83; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #102f27; --fg: #f2ebdd; --muted: #a3b8a8; --line: #23493d; --red: #f0675c; --green: #4cc26e;
-          --accent: #c9a868; --off: #5d8271; --gold: #c9a868; }
+  :root { --bg: #1b1b19; --fg: #ecece8; --muted: #9a9a93; --line: #2f2f2c; --red: #f0675c; --green: #4cc26e; --off: #6f6f68; }
 }
 body { width: 340px; margin: 0; padding: 16px; background: var(--bg); color: var(--fg);
        font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -17,9 +14,9 @@ h1 { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
          background: var(--off); cursor: pointer; transition: background .15s; }
 #power::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
                 background: var(--bg); transition: transform .15s; }
-#power[aria-checked="true"] { background: var(--accent); }
+#power[aria-checked="true"] { background: var(--green); }
 #power[aria-checked="true"]::after { transform: translateX(16px); }
-#power:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#power:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #power, #power::after { transition: none; } }
 #sub { margin: 6px 0 0 22px; color: var(--muted); font-size: 13px; }
 #signals { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -31,7 +28,7 @@ h1 { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
 button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px;
          background: transparent; color: var(--fg); cursor: pointer; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px;
-         border-top: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); color: var(--muted); font-size: 12px; }
+         border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 footer span { margin-left: auto; }
 #howto { margin: 12px 0 0; padding: 12px 0 0 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 #howto li { margin: 5px 0; }
