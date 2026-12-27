@@ -24,6 +24,7 @@ const localFixes = new Map();    // browser mode: finding id -> function that ap
 let firstRender = true;
 let lastStamp = "";
 let picked = null;               // browser mode: the chosen directory handle or FileList
+let lastScan = null;             // the report on screen, for the AI prompt
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -136,6 +137,13 @@ function renderCategory(c, rerender) {
   b.append(el("h3", "", "What vacine found here"));
   if (c.level === "pending") b.append(el("p", "lede", "Checking…"));
   for (const f of c.findings) b.append(renderFinding(f, rerender));
+  if (flagged && c.level !== "pending") {
+    const ask = el("p", "ask");
+    const one = el("button", "quiet", "Make a prompt for an AI assistant: this case only");
+    one.onclick = () => openPrompt(c.id);
+    ask.append(one);
+    b.append(ask);
+  }
   if (c.extension_checks.length) {
     b.append(el("h3", "", "Also watched live by the browser extension"), list("plain", c.extension_checks));
   }
@@ -175,6 +183,51 @@ function render(scan) {
   $("scan-btn").hidden = $("choose").hidden = false;
   $("scan-btn").disabled = $("choose").disabled = !scan.done;
   $("scan-btn").textContent = scan.done ? "Scan again" : "Scanning…";
+  lastScan = scan;
+  $("ai-row").hidden = !(scan.done && n.red + n.yellow > 0);
+}
+
+// ------------------------------------------------- prompt for an AI assistant
+// The wording and the safety of the prompt live in prompt.js; this is only the dialog around it.
+
+let promptScope = "all";
+
+function refreshPrompt() {
+  if (!lastScan) return;
+  const made = VacinePrompt.build(lastScan, { scope: promptScope, levels: $("ai-levels").value, mode: $("ai-mode").value });
+  const one = promptScope === "all" ? null : lastScan.categories.find((c) => c.id === promptScope);
+  $("ai-scope").textContent = one ? `For the case “${one.name}”.` : "For every case of this scan.";
+  $("ai-text").value = made.text;
+  $("ai-count").textContent = `${made.count} finding${made.count === 1 ? "" : "s"} (${made.red} red, ${made.yellow} yellow), ` +
+    `${made.text.length.toLocaleString()} characters` + (made.left ? `. ${made.left} more did not fit: fix these first, then scan again.` : ".");
+  $("ai-copy").disabled = $("ai-save").disabled = !made.count;
+}
+
+function openPrompt(scope) {
+  promptScope = scope || "all";
+  refreshPrompt();
+  $("ai-text").scrollTop = 0;
+  if (!$("ai").open) $("ai").showModal();
+}
+
+async function copyPrompt() {
+  const box = $("ai-text");
+  try {
+    await navigator.clipboard.writeText(box.value);
+  } catch (_) {                      // the clipboard is closed to this page: fall back to the selection
+    box.focus();
+    box.select();
+    if (!document.execCommand("copy")) return toast("Could not copy. Select the text and copy it yourself.");
+  }
+  toast("Copied. Paste it into your assistant.");
+}
+
+function savePrompt() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("ai-text").value], { type: "text/markdown" }));
+  a.download = "vacine-prompt.md";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 function reset() {
@@ -318,6 +371,11 @@ function enableDrop() {
 
 // ------------------------------------------------------------------- start
 
+$("ai-btn").onclick = () => openPrompt("all");
+$("ai-levels").onchange = $("ai-mode").onchange = refreshPrompt;
+$("ai-copy").onclick = copyPrompt;
+$("ai-save").onclick = savePrompt;
+$("ai-close").onclick = () => $("ai").close();
 $("help-btn").onclick = () => $("help").showModal();
 $("help-close").onclick = () => $("help").close();
 $("help-skip").textContent = DESKTOP

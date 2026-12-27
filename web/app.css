@@ -127,3 +127,17 @@ header > #help-btn { color: var(--muted); font-size: 13px; white-space: nowrap; 
 #help .plain { margin-bottom: 18px; }
 #help .plain li { margin: 5px 0; }
 #help code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+
+/* the prompt for an AI assistant */
+#ai-row { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ask { margin: 12px 0 0; }
+.ask button { padding: 5px 11px; font-size: 12.5px; }
+#ai { width: min(780px, calc(100vw - 32px)); }
+#ai p { margin: 0 0 12px; }
+.ai-options { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.ai-options select { margin-left: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card);
+                     color: var(--fg); font: inherit; font-size: 13px; }
+#ai-text { display: block; width: 100%; height: min(46vh, 420px); box-sizing: border-box; margin: 0 0 8px; padding: 10px 12px; resize: vertical;
+           border: 1px solid var(--line); border-radius: 8px; background: var(--code); color: var(--fg);
+           font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+#ai-text:focus-visible, .ai-options select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

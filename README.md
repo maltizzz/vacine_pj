@@ -38,7 +38,7 @@ python3 -m vacine --machine-only        # skip the folder, check only the machin
 | How | Open `web/index.html` in Chrome or Edge, or put the `web/` folder on any static host | `python3 -m vacine` |
 | Choosing a folder | The browser's folder chooser, or drop a folder on the page, or the basic folder picker | A folder browser in the page, or type a path |
 | Where the scan runs | In the page ([`web/scan.js`](web/scan.js)); files are read locally and never uploaded | In the Python scanner |
-| Cases covered | The folder-level ones: secrets, supply chain, insecure code, AI agent files, web skimming, plus git remotes | All 14, including machine settings |
+| Cases covered | The folder-level ones: secrets, supply chain, insecure code, AI agent files, web skimming, the five rule-based cases (15 to 19), plus git remotes | All 19, including machine settings |
 | Fix buttons | Add to `.gitignore` (the browser asks permission to save) | All four kinds |
 
 A web page cannot read system settings, so on its own the page shows the seven machine-only cases as not checked
@@ -50,6 +50,26 @@ page then says so, and dropping a folder or the basic folder picker still work. 
 that kind and use the basic picker, which lists every file before scanning and has no fix buttons.
 
 ![Web page](docs/screenshots/web-welcome.png)
+
+### A prompt for an AI assistant
+
+When a scan has red or yellow findings, **Make a prompt for an AI assistant** writes a text to paste into the assistant
+you use (each case also has a button for its own findings). The prompt asks the assistant to take the findings one at a
+time, look at the real code before judging, say whether each is a real problem or a false alarm and how sure it is,
+propose the smallest fix, and show every change before making it. Two options: red and yellow or red only, and whether
+the assistant can open your files (a coding agent) or not (a chat, which will ask you to paste the lines).
+
+The text is built in the page by [`web/prompt.js`](web/prompt.js); vacine sends nothing anywhere. Because the findings
+quote file names and lines that other people may have written:
+
+- secret values are masked a second time (known token formats, passwords in URLs, `name = value` pairs in quoted lines);
+- the findings sit inside a fence that quoted text cannot close, invisible and direction-changing characters are
+  removed, and the prompt tells the assistant to treat that block as information and to report any instruction it
+  finds there instead of following it;
+- at most 60 findings go into one prompt, the most serious first.
+
+The prompt still names your files and quotes the lines the report lists, so read it before pasting it into an online
+service. An assistant can be wrong: it is a second opinion on the scanner's findings, not a guarantee.
 
 ## The cases
 
@@ -191,7 +211,8 @@ cases/        catalog.json (source of truth) and one generated reference note pe
               rules.json (the folder rules both scanners share)
 vacine/       the scanner: core, tree (folder walk), host (machine checks), repo (folder checks),
               engine, fixes, server (serves web/), demo (sample project generator)
-web/          the page: index.html, app.js (both modes), scan.js (in-browser scanner), catalog.js and rules.js (generated)
+web/          the page: index.html, app.js (both modes), scan.js (in-browser scanner), prompt.js (the prompt for an AI assistant),
+              catalog.js and rules.js (generated)
 extension/    Vacine Watch: manifest, detector (page world), bridge, background, popup, demo pages
 tests/        unit tests and the headless-Chrome end-to-end test
 tools/        build_docs.py, make_icons.py

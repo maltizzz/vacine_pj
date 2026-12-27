@@ -43,6 +43,10 @@
   <section id="summary" aria-live="polite" hidden>
     <div id="lights" role="img" aria-label="Category lights"></div>
     <p id="status"></p>
+    <p id="ai-row" hidden>
+      <button id="ai-btn" type="button" class="quiet">Make a prompt for an AI assistant</button>
+      <span class="fine">It asks the assistant to check each finding in your code and propose a fix.</span>
+    </p>
   </section>
 
   <ol id="categories"></ol>
@@ -69,6 +73,8 @@
     <li><b>Read the lights.</b> There is one light for each kind of attack.</li>
     <li><b>Click a row.</b> It opens to show what was found, why it matters and how to fix it.
         Some findings have a button that fixes them for you; it always asks first.</li>
+    <li><b>Want a second opinion?</b> “Make a prompt for an AI assistant” writes a text you can paste into the
+        assistant you use. It asks the assistant to check each finding against your code and propose a fix.</li>
     <li><b>Scan again</b> after fixing something to see the light change.</li>
   </ol>
   <h3>What the lights mean</h3>
@@ -89,6 +95,35 @@
   <div class="row"><button id="help-close" type="button">Got it</button></div>
 </dialog>
 
+<dialog id="ai">
+  <h2>Prompt for an AI assistant</h2>
+  <p id="ai-scope"></p>
+  <div class="ai-options">
+    <label>Include
+      <select id="ai-levels">
+        <option value="both">red and yellow findings</option>
+        <option value="red">red findings only</option>
+      </select>
+    </label>
+    <label>The assistant
+      <select id="ai-mode">
+        <option value="agent">can open my files (a coding agent)</option>
+        <option value="chat">cannot see my files (a chat)</option>
+      </select>
+    </label>
+  </div>
+  <textarea id="ai-text" readonly spellcheck="false" aria-label="The prompt"></textarea>
+  <p id="ai-count" class="fine"></p>
+  <p class="fine">Paste it into the assistant you use. Secret values are masked, and the findings are fenced off as
+     information so that text from your files cannot give the assistant orders. It still names your files and quotes
+     the lines listed in the report: read it before pasting it into an online service.</p>
+  <div class="row">
+    <button id="ai-close" type="button" class="quiet">Close</button>
+    <button id="ai-save" type="button" class="quiet">Save as a file</button>
+    <button id="ai-copy" type="button">Copy</button>
+  </div>
+</dialog>
+
 <dialog id="browser">
   <h2>Choose a folder</h2>
   <p id="browser-path" class="crumbs"></p>
@@ -104,6 +139,7 @@
 <script src="catalog.js"></script>
 <script src="rules.js"></script>
 <script src="scan.js"></script>
+<script src="prompt.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
