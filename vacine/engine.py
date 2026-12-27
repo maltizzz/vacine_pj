@@ -25,6 +25,11 @@ CHECKS = {
     "ai-agents": repo.ai_agents,
     "web-skimming": repo.web_skimming,
     "physical": lambda t: host.physical(),
+    "access-control": repo.rule_case("access-control"),
+    "auth-tokens": repo.rule_case("auth-tokens"),
+    "ai-apps": repo.rule_case("ai-apps"),
+    "cloud-containers": repo.rule_case("cloud-containers"),
+    "debug-surfaces": repo.rule_case("debug-surfaces"),
 }
 _ORDER = {RED: 0, YELLOW: 1, GREEN: 2, SKIP: 3}
 

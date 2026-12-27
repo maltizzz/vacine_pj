@@ -507,7 +507,8 @@ def credentials() -> list:
 # --------------------------------------------------------- exposed services
 
 _OPEN_NO_AUTH = {6379: "Redis", 2375: "Docker API", 27017: "MongoDB", 9200: "Elasticsearch", 11211: "memcached",
-                 8888: "Jupyter", 11434: "Ollama", 5984: "CouchDB", 8265: "Ray dashboard", 4040: "Spark UI"}
+                 8888: "Jupyter", 11434: "Ollama", 5984: "CouchDB", 8265: "Ray dashboard", 4040: "Spark UI",
+                 5601: "Kibana", 9090: "Prometheus", 3100: "Loki", 9093: "Alertmanager", 8500: "Consul"}
 _OPEN_DB = {5432: "PostgreSQL", 3306: "MySQL", 1433: "SQL Server", 1521: "Oracle"}
 _SHARING = {22: "Remote Login (SSH)", 5900: "Screen Sharing", 445: "File Sharing (SMB)", 548: "File Sharing (AFP)",
             3283: "Remote Management", 3389: "Remote Desktop"}

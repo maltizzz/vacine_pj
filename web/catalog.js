@@ -25,7 +25,8 @@ window.VACINE_CATALOG = [
   "extension_checks": [
    "Page writes a shell command to the clipboard (ClickFix)",
    "Password field on a non-HTTPS page",
-   "Login form that posts the password to a different site"
+   "Login form that posts the password to a different site",
+   "Domain written with lookalike characters from another alphabet"
   ]
  },
  {
@@ -144,7 +145,9 @@ window.VACINE_CATALOG = [
    "Rotate any key that was ever committed; deleting the line is not enough",
    "Add a pre-commit secret scanner (gitleaks, GitGuardian, trufflehog)"
   ],
-  "extension_checks": []
+  "extension_checks": [
+   "A secret key visible in the page's own scripts"
+  ]
  },
  {
   "id": "supply-chain",
@@ -337,6 +340,147 @@ window.VACINE_CATALOG = [
    "Turn on FileVault",
    "Require the password immediately after sleep or screen saver",
    "Disable automatic login and the guest account"
+  ],
+  "extension_checks": []
+ },
+ {
+  "id": "access-control",
+  "name": "Broken access control in APIs",
+  "summary": "The API does what a signed-in caller asks without checking that the caller may ask it. Changing an id in the address returns another user's record (BOLA / IDOR), an ordinary account calls an admin function (BFLA), or an extra field in the request body sets something the form never offered (mass assignment). Broken object level authorization is the first entry of the OWASP API Security Top 10.",
+  "risk_types": [
+   "Reading or changing another user's records by changing an id",
+   "Ordinary accounts reaching admin or internal functions",
+   "Setting protected fields (role, owner, price) through the request body",
+   "Another website acting as the signed-in visitor because CORS allows every origin with credentials"
+  ],
+  "root_causes": [
+   "The query names the record but not who may see it",
+   "Access is checked on the page that links to a function, not on the function",
+   "The whole request body is copied into the record",
+   "CORS configured with a wildcard or a reflected origin plus credentials"
+  ],
+  "solutions": [
+   "Put the signed-in user into every query (owner = current user) or check ownership before returning",
+   "Check the role on the route itself, with a decorator or middleware",
+   "Name the fields a caller may set and ignore the rest",
+   "List the origins that may call the API; never combine credentials with a wildcard",
+   "Test with two accounts: what one creates, the other must not read"
+  ],
+  "extension_checks": []
+ },
+ {
+  "id": "auth-tokens",
+  "name": "Weak tokens & sign-in flows",
+  "summary": "After sign-in the application trusts a token. If the token can be forged (signature not checked, 'none' accepted, a dictionary word as the signing secret), never expires, or travels in the address bar, an attacker does not need the password. The same goes for an OAuth sign-in that has no state value or returns the token in the address.",
+  "risk_types": [
+   "Forged tokens: any user, any role",
+   "A leaked token that works for ever",
+   "Tokens copied from browser history, logs or the Referer header",
+   "Sign-in forgery: the victim is signed in to the attacker's account, or the attacker's code is accepted as the victim's",
+   "Session tokens read by an injected script"
+  ],
+  "root_causes": [
+   "Signature verification switched off, or the 'none' algorithm allowed",
+   "A short or well-known signing secret",
+   "Tokens without an expiry, or expiry not enforced",
+   "OAuth implicit flow, or no state value",
+   "Tokens stored in localStorage or in cookies without HttpOnly"
+  ],
+  "solutions": [
+   "Verify every token and list the one algorithm you sign with",
+   "Sign with a long random secret kept outside the code, or with a private key",
+   "Short-lived tokens with a refresh step",
+   "Authorization-code flow with PKCE and a state value",
+   "Session cookies marked HttpOnly, Secure and SameSite"
+  ],
+  "extension_checks": [
+   "A sign-in token appears in the address bar",
+   "A sign-in request with no state value, or one that returns the token in the address",
+   "The page stores a token that is unsigned (alg: none) or never expires"
+  ]
+ },
+ {
+  "id": "ai-apps",
+  "name": "AI applications & prompt injection",
+  "summary": "An application that puts a language model in front of documents, web pages or tools inherits a new input: whatever text the model reads. Hidden instructions in a page or a file can make it leak what it knows (for example through an image address that carries the data out), call a tool nobody asked for, or answer with another customer's documents. This case is about applications you build or use; the agents on your own machine are the case 'AI agents & MCP tool poisoning'.",
+  "risk_types": [
+   "Indirect prompt injection: instructions hidden in content the model reads",
+   "Data sent out through an image or link in the model's answer",
+   "Tools or shell commands run with arguments the model was talked into",
+   "One tenant's documents returned to another (retrieval without access checks)",
+   "MCP or tool servers reachable by anyone on the network",
+   "The model's API key shipped to every visitor"
+  ],
+  "root_causes": [
+   "Text written by others is placed where the model treats it as instructions",
+   "Model output is rendered as HTML or Markdown without a sanitiser",
+   "Tools accept free-form arguments and run without the user's confirmation",
+   "Authorization is left to the prompt instead of the server",
+   "Servers bound to every interface without authentication"
+  ],
+  "solutions": [
+   "Keep the system prompt fixed and pass retrieved text as marked, untrusted data",
+   "Sanitise rendered answers and block images and links to other sites",
+   "Narrow tools with typed arguments, an allow-list, and a confirmation before anything that changes state",
+   "Check access on the server for every tool call and every retrieved document",
+   "Bind tool servers to 127.0.0.1 or require a token; keep model keys on the server"
+  ],
+  "extension_checks": [
+   "The page hides text addressed to AI assistants",
+   "On an AI chat site, an answer loads an image that carries text to another site"
+  ]
+ },
+ {
+  "id": "cloud-containers",
+  "name": "Cloud & container misconfiguration",
+  "summary": "The files that describe where code runs (Dockerfile, Compose file, Kubernetes manifest, Terraform) decide how far a single flaw reaches. A container that runs as root with the Docker socket mounted, a pod bound to cluster-admin or a security group open to the whole internet turns a small bug into control of the host or the account. 'Exposed services' looks at what is listening on this machine now; this case reads the configuration you keep in the folder.",
+  "risk_types": [
+   "Escape from a container to the host",
+   "A stolen service-account token that can do everything",
+   "Secrets readable in image history or manifests",
+   "Admin ports and databases reachable from the internet",
+   "Cloud credentials read through the instance metadata service"
+  ],
+  "root_causes": [
+   "Containers run as root, privileged, or with the Docker socket",
+   "Wildcard roles and cluster-admin bindings for convenience",
+   "Passwords written into ENV lines and manifests",
+   "Port mappings and firewall rules left at 'everyone'",
+   "Unpinned base images and downloads at build time"
+  ],
+  "solutions": [
+   "Run as an unprivileged user; drop capabilities; never mount the Docker socket",
+   "Follow the 'restricted' Pod Security Standard",
+   "Roles that name the verbs and resources actually used",
+   "Secrets from a secret store or mounted at run time",
+   "Bind databases to 127.0.0.1; restrict admin ports to your addresses; require IMDSv2",
+   "Pin base images to a version or digest"
+  ],
+  "extension_checks": []
+ },
+ {
+  "id": "debug-surfaces",
+  "name": "Debug modes & leaked internals",
+  "summary": "Things meant for the developer that reach production: debug mode, default passwords, the full API schema, source maps, management endpoints, stack traces. None of them is an attack by itself; each hands the attacker the map. Testers look for them first because they turn guessing into reading.",
+  "risk_types": [
+   "Source code, settings and an interactive console shown on an error page",
+   "Services still on the vendor's default password",
+   "The whole API described to any caller (GraphQL introspection, playground)",
+   "Original source and internal addresses recovered from source maps",
+   "Configuration and memory dumps from management endpoints"
+  ],
+  "root_causes": [
+   "Development settings copied to production",
+   "Example Compose files used unchanged",
+   "Build defaults that publish source maps",
+   "Errors returned to the caller instead of logged"
+  ],
+  "solutions": [
+   "Read debug flags from the environment and default them to off",
+   "Generate every password; keep it in an ignored file or a secret store",
+   "Switch introspection and playgrounds off outside development",
+   "Keep source maps off the public site",
+   "Return a short error with a reference id and log the detail"
   ],
   "extension_checks": []
  }

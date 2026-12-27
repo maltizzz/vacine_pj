@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><title>Signed in</title><link rel="stylesheet" href="demo.css">
+<h1>You are signed in</h1>
+<span class="tag">simulated sign-in that returns the token in the address</span>
+<p id="state"></p>
+<p><a id="go" href="token.html#access_token=demo-0123456789abcdef0123456789abcdef&token_type=bearer">Sign in (demo)</a></p>
+<p class="note">Follow the link. The “token” then sits in the address bar, where history, screenshots and other sites
+can pick it up. The extension should add a <b>notice</b>: click its icon to read it. Nothing pops up for a notice.</p>
+<script>
+  const show = () => { document.getElementById("state").textContent = location.hash ? "Address now ends with: " + location.hash.slice(0, 28) + "…" : "Not signed in yet."; };
+  addEventListener("hashchange", show);
+  show();
+</script>

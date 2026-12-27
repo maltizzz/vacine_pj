@@ -350,7 +350,7 @@ if (DESKTOP) {
   $("fallback").onchange = () => {
     if ($("fallback").files.length) { picked = $("fallback").files; scanPicked(); }
   };
-  $("foot").textContent = "This page checks the folder only. Seven of the fourteen cases depend on system settings a " +
+  $("foot").textContent = "This page checks the folder only. Seven of the nineteen cases depend on system settings a " +
     "web page cannot see (updates, disk encryption, firewall, browser extensions…); for those, run the desktop " +
     "scanner: python3 -m vacine";
 }

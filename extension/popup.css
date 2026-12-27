@@ -7,7 +7,7 @@ body { width: 340px; margin: 0; padding: 16px; background: var(--bg); color: var
 header { display: flex; align-items: center; gap: 10px; }
 h1 { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); flex: none; }
-.dot.green { background: var(--green); } .dot.red { background: var(--red); }
+.dot.green { background: var(--green); } .dot.red { background: var(--red); } .dot.yellow { background: #b7791f; }
 .dot.off { background: transparent; border: 2px solid var(--off); box-sizing: border-box; }
 /* The on/off switch: a track with a knob; its state is in aria-checked. */
 #power { flex: none; position: relative; width: 38px; height: 22px; padding: 0; border: 0; border-radius: 999px;
@@ -21,6 +21,7 @@ h1 { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
 #sub { margin: 6px 0 0 22px; color: var(--muted); font-size: 13px; }
 #signals { list-style: none; margin: 12px 0 0; padding: 0; }
 #signals li { border-top: 1px solid var(--line); padding: 12px 0; }
+#signals li.notice .title::before { content: "Notice · "; color: #b7791f; }
 .title { font-weight: 600; margin: 0 0 3px; }
 .body { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .advice { margin: 6px 0 0; font-size: 13px; }

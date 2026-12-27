@@ -10,16 +10,24 @@
   const root = document.documentElement;
   if (root) root.setAttribute("data-vacine-watch", name);
 
-  const TYPES = new Set(["exfil", "cleartext", "insecure-page", "clipboard"]);
-  const DATA = new Set(["password", "card", "hidden", "obfuscated"]);
+  // Every signal the detector can raise, with the kinds of data it may name.
+  const KINDS = {
+    exfil: ["password", "card"], cleartext: ["password", "card"], "insecure-page": ["password", "card"],
+    clipboard: ["hidden", "obfuscated"], "token-url": ["token"], oauth: ["no-state", "implicit"],
+    "weak-token": ["alg-none", "no-expiry"], lookalike: ["mixed", "confusable"], "ai-hidden": ["instructions"],
+    "ai-exfil": ["image"], "page-secret": ["key"],
+  };
+  // A notice is something to know about the page, shown in the popup only. Everything else is a
+  // warning: something is happening to your data now, so a box and a notification appear as well.
+  const NOTICE = new Set(["token-url", "oauth", "ai-hidden", "page-secret", "weak-token/no-expiry"]);
 
   // Signals originate in the page's world, so treat every field as untrusted input.
   function clean(raw) {
     let s;
     try { s = JSON.parse(raw); } catch (_) { return null; }
-    if (!s || !TYPES.has(s.type) || !DATA.has(s.data)) return null;
+    if (!s || !Object.hasOwn(KINDS, s.type) || !KINDS[s.type].includes(s.data)) return null;
     return {
-      type: s.type, level: "red", data: s.data,
+      type: s.type, level: NOTICE.has(s.type) || NOTICE.has(s.type + "/" + s.data) ? "yellow" : "red", data: s.data,
       via: String(s.via || "").replace(/[^\w ]/g, "").slice(0, 24),
       dest: String(s.dest || "").toLowerCase().replace(/[^a-z0-9.:\-\[\] ]/g, "").slice(0, 80),
       page: location.host || "this page",

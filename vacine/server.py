@@ -22,7 +22,7 @@ from .engine import Scan
 UI = ROOT / "web"            # the same page also runs on its own, without this server (see web/app.js)
 STATIC = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
           "/app.js": ("app.js", "text/javascript"), "/scan.js": ("scan.js", "text/javascript"),
-          "/catalog.js": ("catalog.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
+          "/catalog.js": ("catalog.js", "text/javascript"), "/rules.js": ("rules.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 

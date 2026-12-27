@@ -9,5 +9,14 @@
   <li><a href="verify.html">Fake “verify you are human” page</a>: the extension should warn about the clipboard.</li>
   <li><a href="safe.html">An ordinary page</a>: the extension should stay silent.</li>
 </ul>
+<p>Added in version 0.3. A <b>warning</b> pops up on the page; a <b>notice</b> only shows when you click the extension's icon.</p>
+<ul>
+  <li><a href="chat.html">AI chat fed a poisoned document</a>: warning, the answer sends text to another site.</li>
+  <li><a href="tokens.html">Site that keeps an unsigned sign-in token</a>: warning.</li>
+  <li><a href="token.html">Sign-in that leaves the token in the address</a>: notice.</li>
+  <li><a href="signin.html">Sign-in request without a state value</a>: notice.</li>
+  <li><a href="hidden.html">Page with hidden text for AI assistants</a>: notice.</li>
+  <li><a href="leak.html">Page with a secret key in its script</a>: notice.</li>
+</ul>
 <p class="note">The “attacker” is <code>127.0.0.1:8378</code> on your own machine. It discards what it receives.
 The card number to use is the public test number <code>4242 4242 4242 4242</code>.</p>

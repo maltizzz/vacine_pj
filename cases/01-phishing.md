@@ -35,6 +35,7 @@ Browser extension (Vacine Watch):
 - Page writes a shell command to the clipboard (ClickFix)
 - Password field on a non-HTTPS page
 - Login form that posts the password to a different site
+- Domain written with lookalike characters from another alphabet
 
 ## Sources
 

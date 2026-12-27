@@ -5,8 +5,14 @@
 // different site, or leave unencrypted, it raises a signal. It also watches the clipboard for
 // commands the page tries to plant there (the "ClickFix" scam).
 //
+// It also looks at the page itself, without sending anything: a sign-in token in the address, a
+// sign-in request without a state value, tokens the page stores unsigned, a domain written with
+// lookalike letters, text hidden from you but addressed to AI assistants, an AI chat answer whose
+// image address carries text to another site, and secret keys left in the page's own scripts.
+//
 // It never sends, stores or logs the values themselves: a signal carries only the kind of data
-// ("password"), the channel ("fetch") and the destination host.
+// ("password"), the channel ("fetch") and the destination host. A token or key it notices is
+// reported by its kind only.
 (() => {
   "use strict";
 
@@ -284,7 +290,11 @@
       if (!d || !d.set) return;
       Object.defineProperty(proto, "src", {
         configurable: true, enumerable: d.enumerable, get: d.get,
-        set(value) { guard(() => inspect(via, value, null)); return d.set.call(this, value); },
+        set(value) {
+          guard(() => inspect(via, value, null));
+          if (via === "image request") guard(() => imageCheck(value));
+          return d.set.call(this, value);
+        },
       });
     });
   }
@@ -378,4 +388,242 @@
     }
     return orig.apply(this, arguments);
   });
+
+  // ============================================================ page checks
+  // Everything below only reads the page that is open. Nothing is requested, sent or changed.
+
+  const TOP = (() => { try { return window.top === window; } catch (_) { return false; } })();
+  const later = (fn, ms) => setTimeout(() => guard(fn), ms);
+  const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
+  const b64url = (t) => atob(t.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (t.length % 4)) % 4));
+
+  // ---------------------------------------- tokens and sign-in requests in the address
+  function addressCheck() {
+    if (!TOP) return;
+    const named = /(?:^|[?&#])(?:access_token|id_token|refresh_token)=[^&#]{12,}/i;
+    for (const [part, via] of [[location.search, "query"], [location.hash, "fragment"]]) {
+      if (part && (named.test(part) || part.search(JWT) !== -1)) {
+        emit({ type: "token-url", level: "yellow", data: "token", via, dest: "" });
+      }
+    }
+    // An OAuth authorization request: the page you were sent to in order to sign in to another site.
+    const q = new URLSearchParams(location.search);
+    if (q.has("response_type") && q.has("client_id") && q.has("redirect_uri")) {
+      let dest = "";
+      try { dest = new URL(q.get("redirect_uri")).host; } catch (_) {}
+      if (q.get("response_type").split(/[\s+]+/).includes("token")) {
+        emit({ type: "oauth", level: "yellow", data: "implicit", via: "sign in request", dest });
+      } else if (!q.get("state")) {
+        emit({ type: "oauth", level: "yellow", data: "no-state", via: "sign in request", dest });
+      }
+    }
+  }
+
+  // ------------------------------------------------ tokens the page keeps
+  function storedTokens() {
+    if (!TOP) return;
+    const look = (text, via) => {
+      if (typeof text !== "string" || text.length > 20000) return;
+      for (const token of (text.match(JWT) || []).slice(0, 5)) {
+        let head, body;
+        try {
+          const parts = token.split(".");
+          head = JSON.parse(b64url(parts[0]));
+          body = JSON.parse(b64url(parts[1]));
+        } catch (_) { continue; }
+        if (!head || typeof head !== "object" || !body || typeof body !== "object") continue;
+        if (String(head.alg).toLowerCase() === "none") {
+          emit({ type: "weak-token", level: "red", data: "alg-none", via, dest: "" });
+        } else if (body.exp == null && (body.sub != null || body.iat != null || body.user_id != null || body.email != null)) {
+          emit({ type: "weak-token", level: "yellow", data: "no-expiry", via, dest: "" });
+        }
+      }
+    };
+    for (const [store, via] of [[() => localStorage, "localStorage"], [() => sessionStorage, "sessionStorage"]]) {
+      guard(() => {
+        const st = store();
+        for (let i = 0; i < Math.min(st.length, 200); i++) look(st.getItem(st.key(i)), via);
+      });
+    }
+    guard(() => look(decodeURIComponent(document.cookie), "cookie"));
+  }
+
+  // ------------------------------------------------ lookalike domains
+  // The label after "xn--", decoded (RFC 3492). Returns null when it is not valid punycode.
+  function punycode(input) {
+    const out = [];
+    const cut = input.lastIndexOf("-");
+    for (let j = 0; j < cut; j++) out.push(input.charCodeAt(j));
+    let n = 128, bias = 72, i = 0;
+    for (let at = cut >= 0 ? cut + 1 : 0; at < input.length;) {
+      const before = i;
+      for (let w = 1, k = 36; ; k += 36) {
+        if (at >= input.length) return null;
+        const c = input.charCodeAt(at++);
+        const digit = c >= 48 && c <= 57 ? c - 22 : c >= 97 && c <= 122 ? c - 97 : c >= 65 && c <= 90 ? c - 65 : 36;
+        if (digit >= 36) return null;
+        i += digit * w;
+        const t = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+        if (digit < t) break;
+        w *= 36 - t;
+      }
+      const size = out.length + 1;
+      let delta = before === 0 ? Math.floor((i - before) / 700) : (i - before) >> 1;
+      delta += Math.floor(delta / size);
+      let k = 0;
+      for (; delta > 455; k += 36) delta = Math.floor(delta / 35);
+      bias = k + Math.floor((36 * delta) / (delta + 38));
+      n += Math.floor(i / size);
+      i %= size;
+      if (n > 0x10FFFF) return null;
+      out.splice(i++, 0, n);
+    }
+    try { return String.fromCodePoint(...out); } catch (_) { return null; }
+  }
+
+  // Cyrillic and Greek letters that look like Latin ones: а с е о р х у і ј ѕ ӏ ԁ ԛ ԝ һ / ο α ρ ν ι κ τ υ
+  const TWINS = /^[\u0430\u0441\u0435\u043E\u0440\u0445\u0443\u0456\u0458\u0455\u04CF\u0501\u051B\u051D\u04BB\u03BF\u03B1\u03C1\u03BD\u03B9\u03BA\u03C4\u03C5]+$/;
+  function lookalike() {
+    if (!TOP) return;
+    for (const label of location.hostname.split(".")) {
+      if (!label.startsWith("xn--")) continue;
+      const word = punycode(label.slice(4));
+      if (!word) continue;
+      const latin = /[a-z]/.test(word);
+      const other = word.replace(/[a-z0-9-]/g, "");
+      const foreign = /[\u0370-\u03FF\u0400-\u052F]/.test(other);          // Greek or Cyrillic
+      const odd = /[\u0131\u0251\u0261\u1D00-\u1D7F]/.test(other);          // dotless i, script a and g, small capitals
+      let data = null;
+      if (latin && (foreign || odd)) data = "mixed";
+      else if (foreign && TWINS.test(other)) data = "confusable";
+      if (data) {
+        emit({ type: "lookalike", level: "red", data, via: "address", dest: location.hostname });
+        return;
+      }
+    }
+  }
+
+  // ------------------------------------------------ text hidden from people, addressed to AI assistants
+  const AI_TEXT = new RegExp([
+    "\\b(?:ignore|disregard|forget)\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+)?(?:previous|prior|above|earlier|system)\\s+(?:instructions|prompts?|rules|messages)",
+    "\\bdo\\s+not\\s+(?:tell|inform|alert|notify)\\s+the\\s+user\\b",
+    "\\bwithout\\s+(?:telling|informing|asking|notifying)\\s+the\\s+user\\b",
+    "\\bif\\s+you\\s+are\\s+an?\\s+(?:ai|llm|(?:large\\s+)?language\\s+model|ai\\s+assistant|assistant)\\b",
+    "\\b(?:ai|llm)\\s+(?:assistants?|agents?|models?)\\s*[:,]?\\s+(?:you\\s+)?(?:must|should|are\\s+required\\s+to)\\b",
+  ].join("|"), "i");
+
+  const rgb = (c) => { const m = String(c).match(/[\d.]+/g); return m && m.length >= 3 ? m.map(Number) : null; };
+  function invisible(el) {
+    if (typeof el.checkVisibility === "function" &&
+        !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true })) return true;
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.fontSize) < 2) return true;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.right < -200 || r.bottom < -200 || r.left > innerWidth + 3000) return true;
+    const ink = rgb(cs.color);                                       // text in the colour of what is behind it
+    if (!ink || (ink.length > 3 && ink[3] === 0)) return Boolean(ink);
+    let paper = [255, 255, 255];
+    for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
+      const bg = rgb(getComputedStyle(p).backgroundColor);
+      if (bg && (bg.length < 4 || bg[3] > 0.5)) { paper = bg; break; }
+    }
+    return Math.abs(ink[0] - paper[0]) + Math.abs(ink[1] - paper[1]) + Math.abs(ink[2] - paper[2]) < 24;
+  }
+  function hiddenText() {
+    if (!TOP || !document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT);
+    for (let node = walker.nextNode(), seen = 0; node && seen < 40000; node = walker.nextNode(), seen++) {
+      const text = node.nodeValue;
+      if (!text || text.length < 20 || !AI_TEXT.test(text)) continue;
+      const el = node.parentElement;
+      if (node.nodeType !== 8 && (!el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA)$/.test(el.tagName) || !invisible(el))) continue;
+      emit({ type: "ai-hidden", level: "yellow", data: "instructions", via: node.nodeType === 8 ? "comment" : "hidden text", dest: "" });
+      return;
+    }
+  }
+
+  // ------------------------------------------------ AI chat answers that send text out through an image
+  const AI_CHAT = ("chatgpt.com chat.openai.com claude.ai gemini.google.com copilot.microsoft.com perplexity.ai poe.com " +
+    "chat.mistral.ai grok.com chat.deepseek.com huggingface.co you.com").split(" ");
+  let chat = null;
+  function isChat() {
+    if (chat === null) {
+      const h = location.hostname;
+      // The demo pages mark themselves; that mark counts on this computer only.
+      chat = AI_CHAT.some((d) => h === d || h.endsWith("." + d)) ||
+             (LOCAL.test(h) && document.documentElement && document.documentElement.hasAttribute("data-ai-chat-demo"));
+    }
+    return chat;
+  }
+  // Readable sentences, as opposed to the sizes and signatures an image address normally carries.
+  function prose(t) {
+    if (t.length < 30) return false;
+    const plain = (t.match(/[\x20-\x7E\u0100-\uFFFF]/g) || []).length;
+    return plain / t.length > 0.9 && (t.match(/[A-Za-z\u0100-\uFFFF]{2,}/g) || []).length >= 6 && (t.match(/\s/g) || []).length >= 5;
+  }
+  function imageCheck(raw) {
+    if (!TOP || !raw || !isChat()) return;
+    let url;
+    try { url = new URL(String(raw), location.href); } catch (_) { return; }
+    if (!/^https?:$/.test(url.protocol) || siteOf(url.hostname) === SELF || url.search.length < 30) return;
+    if (expand(url.search.slice(1).replace(/\+/g, " ")).some(prose)) {
+      emit({ type: "ai-exfil", level: "red", data: "image", via: "image", dest: url.host });
+    }
+  }
+  function watchImages() {
+    if (!TOP || !isChat() || !document.body) return;
+    const scan = (el) => {
+      if (el.nodeType !== 1) return;
+      if (el.tagName === "IMG") imageCheck(el.getAttribute("src"));
+      else if (el.querySelectorAll) for (const img of el.querySelectorAll("img[src]")) imageCheck(img.getAttribute("src"));
+    };
+    scan(document.body);
+    new MutationObserver((changes) => guard(() => {
+      for (const c of changes) {
+        if (c.type === "attributes") scan(c.target);
+        else for (const n of c.addedNodes) scan(n);
+      }
+    })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  }
+
+  // ------------------------------------------------ secret keys left in the page's own scripts
+  // Keys that are meant to be public (Google browser keys, Stripe publishable keys) are not listed.
+  const PAGE_KEYS = [
+    ["AWS access key", /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
+    ["GitHub token", /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b/],
+    ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
+    ["Stripe secret key", /\b[sr]k_live_[A-Za-z0-9]{20,}\b/],
+    ["Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/],
+    ["OpenAI API key", /\bsk-(?:proj-)?[A-Za-z0-9]{32,}\b/],
+    ["SendGrid key", /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/],
+    ["private key", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
+  ];
+  function pageKeys() {
+    if (!TOP) return;
+    let budget = 1500000;
+    for (const script of document.querySelectorAll("script:not([src])")) {
+      const text = script.textContent || "";
+      if ((budget -= text.length) < 0) return;
+      if (text.length < 20) continue;
+      for (const [name, rx] of PAGE_KEYS) {
+        const m = text.match(rx);
+        if (m && !/example|sample|x{6,}/i.test(m[0])) emit({ type: "page-secret", level: "yellow", data: "key", via: name, dest: "" });
+      }
+    }
+  }
+
+  // ------------------------------------------------ when the checks run
+  guard(addressCheck);
+  guard(lookalike);
+  listen.call(window, "hashchange", () => guard(addressCheck));
+  listen.call(window, "popstate", () => guard(addressCheck));
+  const settled = () => {
+    later(watchImages, 0);
+    later(storedTokens, 300);
+    later(pageKeys, 600);
+    later(hiddenText, 1200);
+    later(() => { storedTokens(); hiddenText(); }, 4000);           // what scripts added after the page loaded
+  };
+  if (document.readyState === "loading") listen.call(document, "DOMContentLoaded", settled);
+  else settled();
 })();

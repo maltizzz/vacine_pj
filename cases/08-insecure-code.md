@@ -28,6 +28,7 @@ Flaws in the application itself: untrusted input reaching an interpreter (SQL, s
 Scanner (`python3 -m vacine`):
 
 - Heuristic patterns in Python and JavaScript/TypeScript: eval/exec, shell=True, SQL built with f-strings or templates, innerHTML with dynamic content, pickle/yaml.load, verify=False
+- More sinks, from the shared rule list: request data reaching an outbound request (SSRF), a file path, a template, an XML parser, a redirect, a NoSQL query or an object merge
 
 ## Sources
 

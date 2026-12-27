@@ -47,7 +47,7 @@ The web page checks only the folder. To also check updates, disk encryption, fir
 python3 -m vacine
 ```
 
-The same page opens, with all 14 lights filled in.
+The same page opens, with all 19 lights filled in.
 
 ### Is it safe?
 

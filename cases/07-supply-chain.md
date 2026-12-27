@@ -33,6 +33,7 @@ Scanner (`python3 -m vacine`):
 - Executable .pth files in Python site-packages
 - GitHub Actions: pull_request_target with PR checkout, script injection, unpinned third-party actions
 - npm and pip configuration (ignore-scripts, extra-index-url, trusted-host)
+- Dockerfiles, Makefiles, shell scripts and CI files that download a script and run it in one step; encoded text that is decoded and executed
 
 ## Sources
 

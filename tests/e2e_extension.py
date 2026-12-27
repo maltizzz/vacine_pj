@@ -1,6 +1,6 @@
 """End-to-end test of the Vacine Watch extension in a real (headless) Chrome.
 
-Loads the unpacked extension into a throwaway profile over the DevTools pipe, drives the four demo
+Loads the unpacked extension into a throwaway profile over the DevTools pipe, drives the demo
 pages the way a person would, and checks which warnings the extension raised. Standard library only.
 
   python3 tests/e2e_extension.py [--shots DIR]
@@ -24,12 +24,13 @@ import serve  # noqa: E402
 
 CHROME = os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SITE = f"http://localhost:{serve.SITE_PORT}"
+LOOKALIKE = "xn--80ak6aa92e.com"      # "apple" spelled in Cyrillic letters
 
 
 class Chrome:
     """Minimal DevTools-protocol client over --remote-debugging-pipe (JSON messages separated by NUL)."""
 
-    def __init__(self, profile: str):
+    def __init__(self, profile: str, extra: tuple = ()):
         to_chrome_r, self._w = os.pipe()
         self._r, from_chrome_w = os.pipe()
 
@@ -42,7 +43,7 @@ class Chrome:
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging",
              f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-gpu",
-             "--window-size=1100,820", "about:blank"],
+             "--window-size=1100,820", *extra, "about:blank"],
             preexec_fn=wire, pass_fds=(3, 4), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.close(to_chrome_r)
         os.close(from_chrome_w)
@@ -124,7 +125,8 @@ def main() -> int:
     if serve.start(quiet=True) is None:
         print("(using the demo server that is already running)")
     profile = tempfile.mkdtemp(prefix="vacine-e2e-")
-    chrome = Chrome(profile)
+    # A lookalike address cannot be registered for a test: point one at the demo server inside this Chrome only.
+    chrome = Chrome(profile, (f"--host-resolver-rules=MAP {LOOKALIKE} 127.0.0.1",))
     failures = []
     try:
         ext_id = chrome.call("Extensions.loadUnpacked", {"path": str(ROOT / "extension")})["id"]
@@ -148,11 +150,11 @@ def main() -> int:
             time.sleep(0.6)
             chrome.shot(pop, path, 372, int(chrome.js(pop, "document.body.getBoundingClientRect().height")))
 
-        def run(name, page, act, expect):
-            session = chrome.open(f"{SITE}/{page}")
+        def run(name, page, act, expect, site=SITE, wait=1.5):
+            session = chrome.open(f"{site}/{page}")
             time.sleep(0.8)
             act(session)
-            time.sleep(1.5)
+            time.sleep(wait)
             mine = []
             tab_key = None
             for key, items in (chrome.js(sw, "chrome.storage.session.get(null)") or {}).items():
@@ -197,15 +199,43 @@ def main() -> int:
                        chrome.js(s, "document.querySelector('#copy').click()", gesture=True),
                        chrome.js(s, "document.querySelector('form').requestSubmit()")),
             [])
-        if shots:                                             # the popup in its quiet state
-            popup_shot(f"chrome-extension://{ext_id}/popup.html?tab=999999", shots / "ext-popup-quiet.png")
 
-        # The on/off switch in the popup: off silences everything, on brings the warnings back.
+        # The page checks added in 0.3: nothing is typed, the page itself is what is wrong.
+        nothing = lambda s: None
+        boxes = "document.querySelectorAll('body > div[style*=\"2147483647\"]').length"
+        chat = run("ai-chat", "chat.html",
+                   lambda s: chrome.js(s, "document.querySelector('#ask').click()", gesture=True),
+                   [("ai-exfil", "image")])
+        tokens = run("unsigned-token", "tokens.html", nothing, [("weak-token", "alg-none")])
+        token = run("token-in-address", "token.html#access_token=demo-0123456789abcdef0123456789abcdef&token_type=bearer",
+                    nothing, [("token-url", "token")])
+        run("sign-in-without-state", "signin.html?response_type=code&client_id=risky-shop&redirect_uri=https%3A%2F%2Fshop.example.com%2Fcallback",
+            nothing, [("oauth", "no-state")])
+        run("sign-in-with-state", "signin.html?response_type=code&client_id=risky-shop&state=k3&redirect_uri=https%3A%2F%2Fshop.example.com%2Fcallback",
+            nothing, [])
+        run("hidden-ai-text", "hidden.html", nothing, [("ai-hidden", "instructions")], wait=2.2)
+        run("key-in-page", "leak.html", nothing, [("page-secret", "key")])
+        run("lookalike-address", "index.html", nothing, [("lookalike", "confusable")], site=f"http://{LOOKALIKE}:{serve.SITE_PORT}")
+
         def check(name, ok, detail=""):
             print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
             if not ok:
                 failures.append(name)
 
+        check("warning-shows-a-box", chrome.js(chat, boxes) == 1 and chrome.js(tokens, boxes) == 1, "a warning draws the box on the page")
+        check("notice-shows-no-box", chrome.js(token, boxes) == 0, "a notice stays in the popup")
+        levels = {s["type"]: s["level"] for items in (chrome.js(sw, "chrome.storage.session.get(null)") or {}).values() for s in items}
+        check("levels", all(levels.get(t) == "yellow" for t in ("token-url", "oauth", "ai-hidden", "page-secret"))
+              and all(levels.get(t) == "red" for t in ("ai-exfil", "weak-token", "lookalike", "exfil", "clipboard")), str(levels))
+        secret = "sk_live_"
+        stored = json.dumps(chrome.js(sw, "chrome.storage.session.get(null)"))
+        check("no-values-kept", secret not in stored and "demo-0123456789" not in stored and "Demo Street" not in stored,
+              "signals hold the kind of thing seen, never the token, key or text")
+
+        if shots:                                             # the popup in its quiet state
+            popup_shot(f"chrome-extension://{ext_id}/popup.html?tab=999999", shots / "ext-popup-quiet.png")
+
+        # The on/off switch in the popup: off silences everything, on brings the warnings back.
         pop = chrome.open(f"chrome-extension://{ext_id}/popup.html?tab=999999")
         time.sleep(0.6)
         check("switch-starts-on", chrome.js(pop, "document.querySelector('#power').getAttribute('aria-checked')") == "true")

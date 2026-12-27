@@ -31,6 +31,7 @@ Scanner (`python3 -m vacine`):
 - Known high-risk ports (Redis, Docker API, databases, Jupyter, VNC, Ollama)
 - Application firewall and stealth mode
 - Remote Login, Screen Sharing and File Sharing ports
+- Dashboards and monitoring stores that answer without a login by default (Kibana, Prometheus, Loki, Alertmanager, Consul)
 
 ## Sources
 

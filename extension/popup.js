@@ -39,12 +39,16 @@ async function render() {
     $("sub").textContent = "Vacine Watch is on and watching this page.";
     return;
   }
-  $("light").className = "dot red";
-  $("headline").textContent = signals.length === 1 ? "1 warning on this tab" : `${signals.length} warnings on this tab`;
+  const warnings = signals.filter((x) => x.level !== "yellow").length;
+  const notices = signals.length - warnings;
+  const count = (n, word) => (n === 1 ? `1 ${word}` : `${n} ${word}s`);
+  $("light").className = warnings ? "dot red" : "dot yellow";
+  $("headline").textContent = [warnings && count(warnings, "warning"), notices && count(notices, "notice")].filter(Boolean).join(", ") + " on this tab";
   $("sub").textContent = "";
 
   for (const s of signals.slice().reverse()) {
     const li = document.createElement("li");
+    li.className = s.level === "yellow" ? "notice" : "warning";
     li.append(p("title", s.text.title), p("body", s.text.body), p("advice", s.text.advice));
     const meta = document.createElement("div");
     meta.className = "meta";

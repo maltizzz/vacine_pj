@@ -31,13 +31,26 @@
       "extension_checks": [
         "Page writes a shell command to the clipboard (ClickFix)",
         "Password field on a non-HTTPS page",
-        "Login form that posts the password to a different site"
+        "Login form that posts the password to a different site",
+        "Domain written with lookalike characters from another alphabet"
       ],
       "sources": [
-        {"title": "Verizon 2026 DBIR executive summary", "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"},
-        {"title": "Microsoft: ClickFix campaign uses fake macOS utilities to deliver infostealers (2026-05-06)", "url": "https://microsoft.com/en-us/security/blog/2026/05/06/clickfix-campaign-uses-fake-macos-utilities-lures-deliver-infostealers"},
-        {"title": "Netskope: macOS ClickFix campaign, AppleScript stealers and new Terminal protections", "url": "https://netskope.com/blog/macos-clickfix-campaign-applescript-stealers-new-terminal-protections"},
-        {"title": "Huntress: The 36 most common cyberattacks (2026)", "url": "https://www.huntress.com/blog/most-common-cyberattacks"}
+        {
+          "title": "Verizon 2026 DBIR executive summary",
+          "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"
+        },
+        {
+          "title": "Microsoft: ClickFix campaign uses fake macOS utilities to deliver infostealers (2026-05-06)",
+          "url": "https://microsoft.com/en-us/security/blog/2026/05/06/clickfix-campaign-uses-fake-macos-utilities-lures-deliver-infostealers"
+        },
+        {
+          "title": "Netskope: macOS ClickFix campaign, AppleScript stealers and new Terminal protections",
+          "url": "https://netskope.com/blog/macos-clickfix-campaign-applescript-stealers-new-terminal-protections"
+        },
+        {
+          "title": "Huntress: The 36 most common cyberattacks (2026)",
+          "url": "https://www.huntress.com/blog/most-common-cyberattacks"
+        }
       ]
     },
     {
@@ -71,12 +84,30 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "Sophos: Why AMOS matters, the macOS malware stealing data at scale", "url": "https://www.sophos.com/en-us/blog/why-amos-matters-the-macos-malware-stealing-data-at-scale"},
-        {"title": "Jamf: AmnesiaStealer, a multi-stage Rust macOS infostealer that hijacks Chromium browsers", "url": "https://www.jamf.com/blog/amnesia-stealer-macos-infostealer-clickfix/"},
-        {"title": "Microsoft Defender Experts: Hunting infostealers, macOS threats", "url": "https://techcommunity.microsoft.com/blog/microsoft-defender-experts/hunting-infostealers---macos-threats/4494435"},
-        {"title": "SentinelOne: How malware persists on macOS", "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"},
-        {"title": "Huntress: Insistence on persistence", "url": "https://www.huntress.com/blog/insistence-on-persistence"},
-        {"title": "Elastic: Persistence via suspicious launch agent or launch daemon (detection rule)", "url": "https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/macos/persistence_suspicious_launch_agent_or_launch_daemon"}
+        {
+          "title": "Sophos: Why AMOS matters, the macOS malware stealing data at scale",
+          "url": "https://www.sophos.com/en-us/blog/why-amos-matters-the-macos-malware-stealing-data-at-scale"
+        },
+        {
+          "title": "Jamf: AmnesiaStealer, a multi-stage Rust macOS infostealer that hijacks Chromium browsers",
+          "url": "https://www.jamf.com/blog/amnesia-stealer-macos-infostealer-clickfix/"
+        },
+        {
+          "title": "Microsoft Defender Experts: Hunting infostealers, macOS threats",
+          "url": "https://techcommunity.microsoft.com/blog/microsoft-defender-experts/hunting-infostealers---macos-threats/4494435"
+        },
+        {
+          "title": "SentinelOne: How malware persists on macOS",
+          "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+        },
+        {
+          "title": "Huntress: Insistence on persistence",
+          "url": "https://www.huntress.com/blog/insistence-on-persistence"
+        },
+        {
+          "title": "Elastic: Persistence via suspicious launch agent or launch daemon (detection rule)",
+          "url": "https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/macos/persistence_suspicious_launch_agent_or_launch_daemon"
+        }
       ]
     },
     {
@@ -106,8 +137,14 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "Sophos: The State of Ransomware 2026", "url": "https://www.sophos.com/en-us/blog/sophos-state-of-ransomware-2026"},
-        {"title": "Verizon 2026 DBIR: key findings (Help Net Security)", "url": "https://helpnetsecurity.com/2026/05/20/verizon-2026-dbir-findings"}
+        {
+          "title": "Sophos: The State of Ransomware 2026",
+          "url": "https://www.sophos.com/en-us/blog/sophos-state-of-ransomware-2026"
+        },
+        {
+          "title": "Verizon 2026 DBIR: key findings (Help Net Security)",
+          "url": "https://helpnetsecurity.com/2026/05/20/verizon-2026-dbir-findings"
+        }
       ]
     },
     {
@@ -136,9 +173,18 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "SecurityWeek: Verizon DBIR 2026, vulnerability exploitation overtakes credential theft", "url": "https://www.securityweek.com/verizon-dbir-2026-vulnerability-exploitation-overtakes-credential-theft-as-top-breach-vector/"},
-        {"title": "SC World: Verizon DBIR 2026, vulnerability exploits top initial access as patching coverage falls", "url": "https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls"},
-        {"title": "CIS Apple macOS Benchmarks", "url": "https://www.cisecurity.org/benchmark/apple_os"}
+        {
+          "title": "SecurityWeek: Verizon DBIR 2026, vulnerability exploitation overtakes credential theft",
+          "url": "https://www.securityweek.com/verizon-dbir-2026-vulnerability-exploitation-overtakes-credential-theft-as-top-breach-vector/"
+        },
+        {
+          "title": "SC World: Verizon DBIR 2026, vulnerability exploits top initial access as patching coverage falls",
+          "url": "https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls"
+        },
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        }
       ]
     },
     {
@@ -173,9 +219,18 @@
         "A typed password leaving the page for another site"
       ],
       "sources": [
-        {"title": "The Hacker News: Self-propagating supply chain worm (what it collects)", "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"},
-        {"title": "The Register: macOS ClickFix attacks deliver AppleScript stealers", "url": "https://www.theregister.com/2026/04/21/macos_clickfix_attacks_deliver_applescript/"},
-        {"title": "Verizon 2026 DBIR executive summary", "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"}
+        {
+          "title": "The Hacker News: Self-propagating supply chain worm (what it collects)",
+          "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"
+        },
+        {
+          "title": "The Register: macOS ClickFix attacks deliver AppleScript stealers",
+          "url": "https://www.theregister.com/2026/04/21/macos_clickfix_attacks_deliver_applescript/"
+        },
+        {
+          "title": "Verizon 2026 DBIR executive summary",
+          "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"
+        }
       ]
     },
     {
@@ -206,11 +261,22 @@
         ".env files that .gitignore does not cover",
         "Sensitive file names (private keys, key stores, recovery codes)"
       ],
-      "extension_checks": [],
+      "extension_checks": [
+        "A secret key visible in the page's own scripts"
+      ],
       "sources": [
-        {"title": "GitGuardian: The State of Secrets Sprawl 2026", "url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026"},
-        {"title": "GitGuardian blog: State of Secrets Sprawl 2026 summary", "url": "https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/"},
-        {"title": "Help Net Security: AI frenzy feeds credential chaos", "url": "https://www.helpnetsecurity.com/2026/03/27/gitguardian-exposed-credentials-risk-report/"}
+        {
+          "title": "GitGuardian: The State of Secrets Sprawl 2026",
+          "url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026"
+        },
+        {
+          "title": "GitGuardian blog: State of Secrets Sprawl 2026 summary",
+          "url": "https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/"
+        },
+        {
+          "title": "Help Net Security: AI frenzy feeds credential chaos",
+          "url": "https://www.helpnetsecurity.com/2026/03/27/gitguardian-exposed-credentials-risk-report/"
+        }
       ]
     },
     {
@@ -241,15 +307,31 @@
         "requirements files with unpinned packages or extra index URLs",
         "Executable .pth files in Python site-packages",
         "GitHub Actions: pull_request_target with PR checkout, script injection, unpinned third-party actions",
-        "npm and pip configuration (ignore-scripts, extra-index-url, trusted-host)"
+        "npm and pip configuration (ignore-scripts, extra-index-url, trusted-host)",
+        "Dockerfiles, Makefiles, shell scripts and CI files that download a script and run it in one step; encoded text that is decoded and executed"
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "The Hacker News: Self-propagating supply chain worm hijacks npm packages", "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"},
-        {"title": "Unit 42: Monitoring npm supply chain attacks", "url": "https://unit42.paloaltonetworks.com/monitoring-npm-supply-chain-attacks/"},
-        {"title": "GitGuardian: Shai-Hulud and the npm / PyPI supply chain attacks", "url": "https://blog.gitguardian.com/shai-hulud-npm-pypi-supply-chain-attacks"},
-        {"title": "Security Boulevard: Four more supply chain attacks hit npm and PyPI (2026-07)", "url": "https://securityboulevard.com/2026/07/the-streak-continues-four-more-supply-chain-attacks-hit-npm-and-pypi/"},
-        {"title": "OWASP Top 10:2025", "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/"}
+        {
+          "title": "The Hacker News: Self-propagating supply chain worm hijacks npm packages",
+          "url": "https://thehackernews.com/2026/04/self-propagating-supply-chain-worm.html"
+        },
+        {
+          "title": "Unit 42: Monitoring npm supply chain attacks",
+          "url": "https://unit42.paloaltonetworks.com/monitoring-npm-supply-chain-attacks/"
+        },
+        {
+          "title": "GitGuardian: Shai-Hulud and the npm / PyPI supply chain attacks",
+          "url": "https://blog.gitguardian.com/shai-hulud-npm-pypi-supply-chain-attacks"
+        },
+        {
+          "title": "Security Boulevard: Four more supply chain attacks hit npm and PyPI (2026-07)",
+          "url": "https://securityboulevard.com/2026/07/the-streak-continues-four-more-supply-chain-attacks-hit-npm-and-pypi/"
+        },
+        {
+          "title": "OWASP Top 10:2025",
+          "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/"
+        }
       ]
     },
     {
@@ -275,13 +357,23 @@
         "Leave TLS verification on; turn debug off outside development"
       ],
       "scanner_checks": [
-        "Heuristic patterns in Python and JavaScript/TypeScript: eval/exec, shell=True, SQL built with f-strings or templates, innerHTML with dynamic content, pickle/yaml.load, verify=False"
+        "Heuristic patterns in Python and JavaScript/TypeScript: eval/exec, shell=True, SQL built with f-strings or templates, innerHTML with dynamic content, pickle/yaml.load, verify=False",
+        "More sinks, from the shared rule list: request data reaching an outbound request (SSRF), a file path, a template, an XML parser, a redirect, a NoSQL query or an object merge"
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "OWASP Top 10:2025", "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/"},
-        {"title": "Qualys: What changed in OWASP Top 10 2025 and recommendations for each category", "url": "https://blog.qualys.com/qualys-insights/2026/06/15/what-changed-in-owasp-top-10-2025-and-recommendations-for-each-category"},
-        {"title": "CrowdStrike: Most common types of cyberattacks", "url": "https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/most-common-cyberattacks/"}
+        {
+          "title": "OWASP Top 10:2025",
+          "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/"
+        },
+        {
+          "title": "Qualys: What changed in OWASP Top 10 2025 and recommendations for each category",
+          "url": "https://blog.qualys.com/qualys-insights/2026/06/15/what-changed-in-owasp-top-10-2025-and-recommendations-for-each-category"
+        },
+        {
+          "title": "CrowdStrike: Most common types of cyberattacks",
+          "url": "https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/most-common-cyberattacks/"
+        }
       ]
     },
     {
@@ -310,14 +402,27 @@
         "TCP listeners bound to all interfaces, with the owning process",
         "Known high-risk ports (Redis, Docker API, databases, Jupyter, VNC, Ollama)",
         "Application firewall and stealth mode",
-        "Remote Login, Screen Sharing and File Sharing ports"
+        "Remote Login, Screen Sharing and File Sharing ports",
+        "Dashboards and monitoring stores that answer without a login by default (Kibana, Prometheus, Loki, Alertmanager, Consul)"
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "Cloud Security Alliance: Attackers don't need zero days when misconfigurations are everywhere", "url": "https://cloudsecurityalliance.org/blog/2026/04/29/attackers-don-t-need-zero-days-when-cloud-misconfigurations-are-everywhere"},
-        {"title": "The Hacker News: TeamPCP worm exploits cloud infrastructure", "url": "https://thehackernews.com/2026/02/teampcp-worm-exploits-cloud.html"},
-        {"title": "Imperva: Your Redis server looks fine. That's the problem.", "url": "https://www.imperva.com/blog/your-redis-server-looks-fine-thats-the-problem/"},
-        {"title": "Akamai: New malware targeting Docker APIs", "url": "https://www.akamai.com/blog/security-research/new-malware-targeting-docker-apis-akamai-hunt"}
+        {
+          "title": "Cloud Security Alliance: Attackers don't need zero days when misconfigurations are everywhere",
+          "url": "https://cloudsecurityalliance.org/blog/2026/04/29/attackers-don-t-need-zero-days-when-cloud-misconfigurations-are-everywhere"
+        },
+        {
+          "title": "The Hacker News: TeamPCP worm exploits cloud infrastructure",
+          "url": "https://thehackernews.com/2026/02/teampcp-worm-exploits-cloud.html"
+        },
+        {
+          "title": "Imperva: Your Redis server looks fine. That's the problem.",
+          "url": "https://www.imperva.com/blog/your-redis-server-looks-fine-thats-the-problem/"
+        },
+        {
+          "title": "Akamai: New malware targeting Docker APIs",
+          "url": "https://www.akamai.com/blog/security-research/new-malware-targeting-docker-apis-akamai-hunt"
+        }
       ]
     },
     {
@@ -354,9 +459,18 @@
         "Sensitive form fields on non-HTTPS pages"
       ],
       "sources": [
-        {"title": "CrowdStrike: Most common types of cyberattacks (man-in-the-middle)", "url": "https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/most-common-cyberattacks/"},
-        {"title": "drduh: macOS Security and Privacy Guide", "url": "https://github.com/drduh/macOS-Security-and-Privacy-Guide"},
-        {"title": "ERNW: Hardening guide for macOS 26 Tahoe", "url": "https://static.ernw.de/whitepaper/ERNW_White_Paper_75_Hardening_Guide-macOS_26_Tahoe_1.0_signed.pdf"}
+        {
+          "title": "CrowdStrike: Most common types of cyberattacks (man-in-the-middle)",
+          "url": "https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/most-common-cyberattacks/"
+        },
+        {
+          "title": "drduh: macOS Security and Privacy Guide",
+          "url": "https://github.com/drduh/macOS-Security-and-Privacy-Guide"
+        },
+        {
+          "title": "ERNW: Hardening guide for macOS 26 Tahoe",
+          "url": "https://static.ernw.de/whitepaper/ERNW_White_Paper_75_Hardening_Guide-macOS_26_Tahoe_1.0_signed.pdf"
+        }
       ]
     },
     {
@@ -387,9 +501,18 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "Bitdefender: Malicious Chrome extensions steal Google and Telegram data", "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/malicious-chrome-extensions-steal-google-telegram-data"},
-        {"title": "Unit 42: High-risk GenAI browser extensions", "url": "https://unit42.paloaltonetworks.com/high-risk-gen-ai-browser-extensions/"},
-        {"title": "arXiv 2512.10029: undetected malicious Chrome extensions", "url": "https://arxiv.org/pdf/2512.10029"}
+        {
+          "title": "Bitdefender: Malicious Chrome extensions steal Google and Telegram data",
+          "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/malicious-chrome-extensions-steal-google-telegram-data"
+        },
+        {
+          "title": "Unit 42: High-risk GenAI browser extensions",
+          "url": "https://unit42.paloaltonetworks.com/high-risk-gen-ai-browser-extensions/"
+        },
+        {
+          "title": "arXiv 2512.10029: undetected malicious Chrome extensions",
+          "url": "https://arxiv.org/pdf/2512.10029"
+        }
       ]
     },
     {
@@ -422,11 +545,26 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "arXiv 2603.21642: Are AI-assisted development tools immune to prompt injection?", "url": "https://arxiv.org/abs/2603.21642"},
-        {"title": "arXiv 2601.17548: Prompt injection attacks on agentic coding assistants (SoK)", "url": "https://arxiv.org/html/2601.17548"},
-        {"title": "Elastic Security Labs: MCP tools, attack vectors and defense recommendations", "url": "https://www.elastic.co/security-labs/mcp-tools-attack-defense-recommendations"},
-        {"title": "Cloud Security Alliance: AI coding agent attack surface, MCP and repository poisoning", "url": "https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/"},
-        {"title": "GitGuardian: The State of Secrets Sprawl 2026 (MCP config secrets)", "url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026"}
+        {
+          "title": "arXiv 2603.21642: Are AI-assisted development tools immune to prompt injection?",
+          "url": "https://arxiv.org/abs/2603.21642"
+        },
+        {
+          "title": "arXiv 2601.17548: Prompt injection attacks on agentic coding assistants (SoK)",
+          "url": "https://arxiv.org/html/2601.17548"
+        },
+        {
+          "title": "Elastic Security Labs: MCP tools, attack vectors and defense recommendations",
+          "url": "https://www.elastic.co/security-labs/mcp-tools-attack-defense-recommendations"
+        },
+        {
+          "title": "Cloud Security Alliance: AI coding agent attack surface, MCP and repository poisoning",
+          "url": "https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/"
+        },
+        {
+          "title": "GitGuardian: The State of Secrets Sprawl 2026 (MCP config secrets)",
+          "url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026"
+        }
       ]
     },
     {
@@ -458,10 +596,22 @@
         "Card-number-shaped data leaving a page that has payment fields"
       ],
       "sources": [
-        {"title": "Scott Helme: Fighting an active Magecart campaign", "url": "https://scotthelme.co.uk/fighting-an-active-magecart-campaign/"},
-        {"title": "Malwarebytes: Online shoppers at risk as Magecart skimming hits major payment networks (2026-01)", "url": "https://www.malwarebytes.com/blog/news/2026/01/online-shoppers-at-risk-as-magecart-skimming-hits-major-payment-networks"},
-        {"title": "Silent Push: New Magecart network", "url": "https://www.silentpush.com/blog/magecart"},
-        {"title": "c/side: Magecart attacks guide and prevention steps", "url": "https://cside.com/blog/magecart-attacks-guide-and-prevention-steps"}
+        {
+          "title": "Scott Helme: Fighting an active Magecart campaign",
+          "url": "https://scotthelme.co.uk/fighting-an-active-magecart-campaign/"
+        },
+        {
+          "title": "Malwarebytes: Online shoppers at risk as Magecart skimming hits major payment networks (2026-01)",
+          "url": "https://www.malwarebytes.com/blog/news/2026/01/online-shoppers-at-risk-as-magecart-skimming-hits-major-payment-networks"
+        },
+        {
+          "title": "Silent Push: New Magecart network",
+          "url": "https://www.silentpush.com/blog/magecart"
+        },
+        {
+          "title": "c/side: Magecart attacks guide and prevention steps",
+          "url": "https://cside.com/blog/magecart-attacks-guide-and-prevention-steps"
+        }
       ]
     },
     {
@@ -490,10 +640,301 @@
       ],
       "extension_checks": [],
       "sources": [
-        {"title": "CIS Apple macOS Benchmarks", "url": "https://www.cisecurity.org/benchmark/apple_os"},
-        {"title": "Eclectic Light: How to keep your Apple silicon Mac secure (2026-11)", "url": "https://eclecticlight.co/2026/11/27/how-to-keep-your-apple-silicon-mac-secure/"},
-        {"title": "Pareto Security: CIS device compliance checklist for Mac", "url": "https://paretosecurity.com/blog/cis-device-compliance-checklist-mac/"}
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "Eclectic Light: How to keep your Apple silicon Mac secure (2026-11)",
+          "url": "https://eclecticlight.co/2026/11/27/how-to-keep-your-apple-silicon-mac-secure/"
+        },
+        {
+          "title": "Pareto Security: CIS device compliance checklist for Mac",
+          "url": "https://paretosecurity.com/blog/cis-device-compliance-checklist-mac/"
+        }
       ]
+    },
+    {
+      "id": "access-control",
+      "name": "Broken access control in APIs",
+      "summary": "The API does what a signed-in caller asks without checking that the caller may ask it. Changing an id in the address returns another user's record (BOLA / IDOR), an ordinary account calls an admin function (BFLA), or an extra field in the request body sets something the form never offered (mass assignment). Broken object level authorization is the first entry of the OWASP API Security Top 10.",
+      "risk_types": [
+        "Reading or changing another user's records by changing an id",
+        "Ordinary accounts reaching admin or internal functions",
+        "Setting protected fields (role, owner, price) through the request body",
+        "Another website acting as the signed-in visitor because CORS allows every origin with credentials"
+      ],
+      "root_causes": [
+        "The query names the record but not who may see it",
+        "Access is checked on the page that links to a function, not on the function",
+        "The whole request body is copied into the record",
+        "CORS configured with a wildcard or a reflected origin plus credentials"
+      ],
+      "solutions": [
+        "Put the signed-in user into every query (owner = current user) or check ownership before returning",
+        "Check the role on the route itself, with a decorator or middleware",
+        "Name the fields a caller may set and ignore the rest",
+        "List the origins that may call the API; never combine credentials with a wildcard",
+        "Test with two accounts: what one creates, the other must not read"
+      ],
+      "scanner_checks": [
+        "Records fetched by an id from the request with no owner in the query (Django, SQLAlchemy, Mongoose, Sequelize, Prisma)",
+        "Request body copied straight into a record",
+        "Admin or internal routes with no decorator or middleware in front of the handler",
+        "CORS that allows every origin together with credentials"
+      ],
+      "extension_checks": [],
+      "sources": [
+        {
+          "title": "ARTEX: autonomous penetration testing (the test catalogue these checks were derived from)",
+          "url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "title": "OWASP API Security Top 10 (2023)",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/"
+        },
+        {
+          "title": "API1:2023 Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "title": "API5:2023 Broken Function Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+        },
+        {
+          "title": "OWASP Mass Assignment Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html"
+        }
+      ],
+      "sources_note": "Added on 2026-12-28 from the test catalogue of the ARTEX penetration-testing platform, turned into checks a defender can run on their own folder and browser. The pages below are the standards and guides those tests refer to; each link was opened on that date. No figures are quoted."
+    },
+    {
+      "id": "auth-tokens",
+      "name": "Weak tokens & sign-in flows",
+      "summary": "After sign-in the application trusts a token. If the token can be forged (signature not checked, 'none' accepted, a dictionary word as the signing secret), never expires, or travels in the address bar, an attacker does not need the password. The same goes for an OAuth sign-in that has no state value or returns the token in the address.",
+      "risk_types": [
+        "Forged tokens: any user, any role",
+        "A leaked token that works for ever",
+        "Tokens copied from browser history, logs or the Referer header",
+        "Sign-in forgery: the victim is signed in to the attacker's account, or the attacker's code is accepted as the victim's",
+        "Session tokens read by an injected script"
+      ],
+      "root_causes": [
+        "Signature verification switched off, or the 'none' algorithm allowed",
+        "A short or well-known signing secret",
+        "Tokens without an expiry, or expiry not enforced",
+        "OAuth implicit flow, or no state value",
+        "Tokens stored in localStorage or in cookies without HttpOnly"
+      ],
+      "solutions": [
+        "Verify every token and list the one algorithm you sign with",
+        "Sign with a long random secret kept outside the code, or with a private key",
+        "Short-lived tokens with a refresh step",
+        "Authorization-code flow with PKCE and a state value",
+        "Session cookies marked HttpOnly, Secure and SameSite"
+      ],
+      "scanner_checks": [
+        "JWT libraries told to accept 'none' or to skip signature or expiry checks",
+        "Tokens signed with a guessable secret",
+        "decode() used where verify() is needed",
+        "OAuth implicit flow in code or pages",
+        "Sign-in tokens written to localStorage; session cookies without HttpOnly or Secure"
+      ],
+      "extension_checks": [
+        "A sign-in token appears in the address bar",
+        "A sign-in request with no state value, or one that returns the token in the address",
+        "The page stores a token that is unsigned (alg: none) or never expires"
+      ],
+      "sources": [
+        {
+          "title": "ARTEX: autonomous penetration testing (the test catalogue these checks were derived from)",
+          "url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "title": "RFC 8725: JSON Web Token Best Current Practices",
+          "url": "https://www.rfc-editor.org/rfc/rfc8725"
+        },
+        {
+          "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+          "url": "https://www.rfc-editor.org/rfc/rfc9700"
+        },
+        {
+          "title": "OWASP JSON Web Token Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html"
+        }
+      ],
+      "sources_note": "Added on 2026-12-28 from the test catalogue of the ARTEX penetration-testing platform, turned into checks a defender can run on their own folder and browser. The pages below are the standards and guides those tests refer to; each link was opened on that date. No figures are quoted."
+    },
+    {
+      "id": "ai-apps",
+      "name": "AI applications & prompt injection",
+      "summary": "An application that puts a language model in front of documents, web pages or tools inherits a new input: whatever text the model reads. Hidden instructions in a page or a file can make it leak what it knows (for example through an image address that carries the data out), call a tool nobody asked for, or answer with another customer's documents. This case is about applications you build or use; the agents on your own machine are the case 'AI agents & MCP tool poisoning'.",
+      "risk_types": [
+        "Indirect prompt injection: instructions hidden in content the model reads",
+        "Data sent out through an image or link in the model's answer",
+        "Tools or shell commands run with arguments the model was talked into",
+        "One tenant's documents returned to another (retrieval without access checks)",
+        "MCP or tool servers reachable by anyone on the network",
+        "The model's API key shipped to every visitor"
+      ],
+      "root_causes": [
+        "Text written by others is placed where the model treats it as instructions",
+        "Model output is rendered as HTML or Markdown without a sanitiser",
+        "Tools accept free-form arguments and run without the user's confirmation",
+        "Authorization is left to the prompt instead of the server",
+        "Servers bound to every interface without authentication"
+      ],
+      "solutions": [
+        "Keep the system prompt fixed and pass retrieved text as marked, untrusted data",
+        "Sanitise rendered answers and block images and links to other sites",
+        "Narrow tools with typed arguments, an allow-list, and a confirmation before anything that changes state",
+        "Check access on the server for every tool call and every retrieved document",
+        "Bind tool servers to 127.0.0.1 or require a token; keep model keys on the server"
+      ],
+      "scanner_checks": [
+        "System prompts assembled from variables",
+        "Model output turned into HTML or Markdown in files that call a model",
+        "Model-chosen arguments reaching a shell or eval",
+        "MCP or tool servers listening on every interface",
+        "Model API keys in variables that are built into the browser bundle, and model clients allowed to run in the browser"
+      ],
+      "extension_checks": [
+        "The page hides text addressed to AI assistants",
+        "On an AI chat site, an answer loads an image that carries text to another site"
+      ],
+      "sources": [
+        {
+          "title": "ARTEX: autonomous penetration testing (the test catalogue these checks were derived from)",
+          "url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "title": "OWASP Top 10 for LLM Applications",
+          "url": "https://genai.owasp.org/llm-top-10/"
+        },
+        {
+          "title": "LLM01: Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        },
+        {
+          "title": "OWASP LLM Prompt Injection Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "title": "Model Context Protocol: Security Best Practices",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices"
+        }
+      ],
+      "sources_note": "Added on 2026-12-28 from the test catalogue of the ARTEX penetration-testing platform, turned into checks a defender can run on their own folder and browser. The pages below are the standards and guides those tests refer to; each link was opened on that date. No figures are quoted."
+    },
+    {
+      "id": "cloud-containers",
+      "name": "Cloud & container misconfiguration",
+      "summary": "The files that describe where code runs (Dockerfile, Compose file, Kubernetes manifest, Terraform) decide how far a single flaw reaches. A container that runs as root with the Docker socket mounted, a pod bound to cluster-admin or a security group open to the whole internet turns a small bug into control of the host or the account. 'Exposed services' looks at what is listening on this machine now; this case reads the configuration you keep in the folder.",
+      "risk_types": [
+        "Escape from a container to the host",
+        "A stolen service-account token that can do everything",
+        "Secrets readable in image history or manifests",
+        "Admin ports and databases reachable from the internet",
+        "Cloud credentials read through the instance metadata service"
+      ],
+      "root_causes": [
+        "Containers run as root, privileged, or with the Docker socket",
+        "Wildcard roles and cluster-admin bindings for convenience",
+        "Passwords written into ENV lines and manifests",
+        "Port mappings and firewall rules left at 'everyone'",
+        "Unpinned base images and downloads at build time"
+      ],
+      "solutions": [
+        "Run as an unprivileged user; drop capabilities; never mount the Docker socket",
+        "Follow the 'restricted' Pod Security Standard",
+        "Roles that name the verbs and resources actually used",
+        "Secrets from a secret store or mounted at run time",
+        "Bind databases to 127.0.0.1; restrict admin ports to your addresses; require IMDSv2",
+        "Pin base images to a version or digest"
+      ],
+      "scanner_checks": [
+        "Dockerfile: no USER line, unpinned base image, secrets in ENV or ARG, ADD from a URL",
+        "Compose and Kubernetes: privileged containers, Docker socket mounts, host network or PID, database ports published on every interface",
+        "Kubernetes: privilege escalation, hostPath, wildcard RBAC, cluster-admin bindings, secrets as plain env values",
+        "Terraform: admin ports open to 0.0.0.0/0, IMDSv1 allowed, public buckets"
+      ],
+      "extension_checks": [],
+      "sources": [
+        {
+          "title": "ARTEX: autonomous penetration testing (the test catalogue these checks were derived from)",
+          "url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "title": "Kubernetes: Pod Security Standards",
+          "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        },
+        {
+          "title": "OWASP Docker Security Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
+        },
+        {
+          "title": "OWASP Kubernetes Security Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html"
+        },
+        {
+          "title": "AWS: Use the Instance Metadata Service (IMDSv2)",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+        }
+      ],
+      "sources_note": "Added on 2026-12-28 from the test catalogue of the ARTEX penetration-testing platform, turned into checks a defender can run on their own folder and browser. The pages below are the standards and guides those tests refer to; each link was opened on that date. No figures are quoted."
+    },
+    {
+      "id": "debug-surfaces",
+      "name": "Debug modes & leaked internals",
+      "summary": "Things meant for the developer that reach production: debug mode, default passwords, the full API schema, source maps, management endpoints, stack traces. None of them is an attack by itself; each hands the attacker the map. Testers look for them first because they turn guessing into reading.",
+      "risk_types": [
+        "Source code, settings and an interactive console shown on an error page",
+        "Services still on the vendor's default password",
+        "The whole API described to any caller (GraphQL introspection, playground)",
+        "Original source and internal addresses recovered from source maps",
+        "Configuration and memory dumps from management endpoints"
+      ],
+      "root_causes": [
+        "Development settings copied to production",
+        "Example Compose files used unchanged",
+        "Build defaults that publish source maps",
+        "Errors returned to the caller instead of logged"
+      ],
+      "solutions": [
+        "Read debug flags from the environment and default them to off",
+        "Generate every password; keep it in an ignored file or a secret store",
+        "Switch introspection and playgrounds off outside development",
+        "Keep source maps off the public site",
+        "Return a short error with a reference id and log the detail"
+      ],
+      "scanner_checks": [
+        "DEBUG = True and wildcard ALLOWED_HOSTS in settings",
+        "Default passwords for databases, caches and dashboards in Compose, .env and properties files",
+        "GraphQL introspection or playground enabled",
+        "Production source maps in Vite, webpack, Next.js, Nuxt and Vue configuration",
+        "Spring management endpoints exposed with '*'",
+        "Stack traces or exception text returned in responses"
+      ],
+      "extension_checks": [],
+      "sources": [
+        {
+          "title": "ARTEX: autonomous penetration testing (the test catalogue these checks were derived from)",
+          "url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "title": "OWASP Top 10: Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        {
+          "title": "OWASP Web Security Testing Guide",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/"
+        },
+        {
+          "title": "OWASP GraphQL Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html"
+        }
+      ],
+      "sources_note": "Added on 2026-12-28 from the test catalogue of the ARTEX penetration-testing platform, turned into checks a defender can run on their own folder and browser. The pages below are the standards and guides those tests refer to; each link was opened on that date. No figures are quoted."
     }
   ]
 }

@@ -4,6 +4,7 @@
 importScripts("messages.js");
 
 const RED = "#d63a2f";
+const AMBER = "#b7791f";    // the badge when a tab has notices but no warning
 const OFF = "#6b6b66";      // grey: the badge while the extension is switched off
 const key = (tabId) => "tab" + tabId;
 const pair = (page, dest) => page + ">" + dest;
@@ -24,7 +25,8 @@ async function isOn() {
 async function paint(tabId, signals) {
   const on = await isOn();
   try {
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: on ? RED : OFF });
+    const notices = signals.length && signals.every((x) => x.level === "yellow");
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: !on ? OFF : notices ? AMBER : RED });
     await chrome.action.setBadgeText({ tabId, text: !on ? "off" : signals.length ? String(signals.length) : "" });
   } catch (_) { /* tab closed */ }
 }
@@ -50,6 +52,7 @@ async function onSignal(signal, tab) {
   await chrome.storage.session.set({ [key(tab.id)]: signals.slice(-30) });
   await paint(tab.id, signals);
 
+  if (signal.level === "yellow") return;                  // a notice: the badge and the popup are enough
   const text = describeSignal(signal);
   chrome.tabs.sendMessage(tab.id, { kind: "toast", signal, text }, { frameId: 0 }).catch(() => {});
   chrome.notifications.create({

@@ -133,6 +133,17 @@
       "Remove the override; trust a private CA explicitly instead."],
   ];
 
+  // The rules added after the first eleven: cases/rules.json, turned into rules.js by tools/build_docs.py.
+  // The Python scanner reads the same list (vacine/tree.py), so the two cannot drift apart.
+  const SHARED = window.VACINE_RULES || { cases: {}, rules: [] };
+  const RULES = SHARED.rules.map((r) => ({
+    ...r,
+    rx: new RegExp(r.pattern, "gm" + (r.flags.includes("i") ? "i" : "")),
+    names: r.names ? new RegExp(r.names, "im") : null,
+    requires: r.requires ? new RegExp(r.requires, "im") : null,
+    unless: r.unless ? new RegExp(r.unless, "im") : null,
+  }));
+
   const SENSITIVE_FILE = /^(?:id_(?:rsa|dsa|ecdsa|ed25519)|\.git-credentials|\.netrc|credentials(?:\.json)?|service[-_]?account[\w.\-]*\.json|.*recovery[-_ ]?codes?.*|.*\.(?:p12|pfx|keystore|jks|kdbx|ovpn))$/i;
   const ENV_FILE = /^\.env(?:\.(?!example|sample|template|dist|defaults)[\w.\-]+)?$/;
   const AGENT_NAMES = new Set(["CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursorrules", ".windsurfrules", "copilot-instructions.md",
@@ -307,7 +318,7 @@
   async function analyse(walk, progress, deadline) {
     const t = {
       files: 0, truncated: walk.truncated, repos: walk.repos, secrets: [], ignoredSecretFiles: 0, envUnignored: [],
-      sensitiveFiles: [], code: {}, codeOptedOut: [], unicode: [], phrases: [], agentFiles: 0, htmlRed: [], htmlYellow: [],
+      sensitiveFiles: [], code: {}, codeOptedOut: [], scope: {}, unicode: [], phrases: [], agentFiles: 0, htmlRed: [], htmlYellow: [],
       htmlFiles: 0, packages: [], requirements: [], workflows: [], mcpFiles: [], agentSettings: [],
       nodeModules: walk.nodeModules, dirs: walk.dirs,
     };
@@ -402,6 +413,27 @@
       }
     }
 
+    const scoped = RULES.filter((r) => r.exts.includes(ext) || (r.names && r.names.test(name)));
+    if (scoped.length) {
+      for (const c of new Set(scoped.map((r) => r.case))) t.scope[c] = (t.scope[c] || 0) + 1;
+      if (text.slice(0, 400).includes("vacine:ignore-file")) {
+        if (!t.codeOptedOut.includes(path)) t.codeOptedOut.push(path);
+      } else {
+        const lines = text.split("\n");
+        for (const r of scoped) {
+          if ((r.requires && !r.requires.test(text)) || (r.unless && r.unless.test(text))) continue;
+          for (const m of text.matchAll(r.rx)) {
+            const ln = lineOf(text, m.index + m[0].length - m[0].trimStart().length);     // a pattern may begin with blank lines
+            const src = lines[ln - 1] || "";
+            if (src.includes("vacine:ignore") || /^\s*(#|\/\/|\*)/.test(src)) continue;
+            const found = (t.code[r.id] = t.code[r.id] || []);
+            if (found[found.length - 1] !== `${path}:${ln}`) found.push(`${path}:${ln}`);   // two matches on one line are one place
+            if (r.once) break;
+          }
+        }
+      }
+    }
+
     if (HTML.includes(ext)) {
       t.htmlFiles++;
       for (const m of text.matchAll(SCRIPT_TAG)) {
@@ -443,6 +475,22 @@
   const skipped = (title, reason) => F(SKIP, title, reason);
   const DESKTOP = "A web page cannot read system settings. Run the desktop scanner for this: python3 -m vacine";
   const machineOnly = () => [skipped("Not visible to a web page", DESKTOP)];
+
+  // One finding per shared rule of the case that matched somewhere.
+  const ruleFindings = (id, t) => RULES.filter((r) => r.case === id && t.code[r.id])
+    .map((r) => F(r.level, `${r.title}: ${t.code[r.id].length} place(s)`, r.reason, t.code[r.id], r.solution));
+
+  // The check of a case that consists of shared rules only.
+  const ruleCase = (id) => (t) => {
+    const words = SHARED.cases[id];
+    const out = ruleFindings(id, t);
+    if (!out.length) {
+      const looked = t.scope[id] || 0;
+      if (!looked) return [skipped(words.scope, words.absent)];
+      out.push(ok(words.clean, `${looked} file(s) were checked.`));
+    }
+    return out;
+  };
 
   function secrets(t) {
     const out = [];
@@ -611,6 +659,7 @@
     if (t.workflows.length && !(pwn.length || inject.length || floating.size)) {
       out.push(ok(`${t.workflows.length} CI workflow(s): no risky triggers or unpinned actions`));
     }
+    out.push(...ruleFindings("supply-chain", t));
     if (!out.length) out.push(skipped("Dependencies", "No package manifests, requirements files or workflows were found in this folder."));
     out.push(skipped("Installed packages and installer settings were not checked",
       "Install scripts inside node_modules, Python start-up hooks and npm/pip configuration need the desktop scanner."));
@@ -624,6 +673,7 @@
       if (hits) out.push(F(YELLOW, `${title}: ${hits.length} place(s)`,
         "Pattern match only; whether it is exploitable depends on where the value comes from.", hits, solution));
     }
+    out.push(...ruleFindings("insecure-code", t));
     if (!out.length) {
       if (!t.files) return [skipped("Source code", "No source files were found.")];
       out.push(ok("No risky code patterns matched", `Python and JavaScript/TypeScript in ${t.files} files were checked.`));
@@ -807,6 +857,8 @@
     phishing: machineOnly, malware: machineOnly, ransomware, unpatched: machineOnly, credentials: machineOnly, secrets,
     "supply-chain": supplyChain, "insecure-code": insecureCode, "exposed-services": machineOnly, network,
     "browser-extensions": machineOnly, "ai-agents": aiAgents, "web-skimming": webSkimming, physical: machineOnly,
+    "access-control": ruleCase("access-control"), "auth-tokens": ruleCase("auth-tokens"), "ai-apps": ruleCase("ai-apps"),
+    "cloud-containers": ruleCase("cloud-containers"), "debug-surfaces": ruleCase("debug-surfaces"),
   };
 
   function blank(catalog) {

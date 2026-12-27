@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8"><title>Shop settings</title><link rel="stylesheet" href="demo.css">
+<h1>Shop</h1>
+<span class="tag">simulated page that ships a secret key to every visitor</span>
+<p>An ordinary shop page. Its script, which every visitor downloads, contains the shop's payment <em>secret</em> key.</p>
+<p class="note">The extension should add a <b>notice</b>: click its icon. The key below is made up by the demo server
+each time; it opens nothing.</p>
+<script>
+  const config = { currency: "KRW", paymentSecret: "__DEMO_KEY__" };
+</script>

@@ -22,6 +22,7 @@ def case_doc(n, c):
     if c["extension_checks"]:
         parts += ["Browser extension (Vacine Watch):", "", bullets(c["extension_checks"]), ""]
     parts += ["## Sources", "",
+              c.get("sources_note") or
               f"Collected by web search on {CAT['researched']}. Figures quoted above come from these pages or from "
               "press coverage of them and were not checked against the full primary reports; confirm before citing.", "",
               bullets(f"[{s['title']}]({s['url']})" for s in c["sources"]), "",
@@ -49,6 +50,13 @@ def main():
     (ROOT / "web" / "catalog.js").write_text(
         "// Generated from cases/catalog.json by tools/build_docs.py. Do not edit.\n"
         "window.VACINE_CATALOG = " + json.dumps(slim, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+    # The shared folder rules, for the same reason. The Python scanner reads cases/rules.json directly.
+    rules = json.loads((ROOT / "cases" / "rules.json").read_text(encoding="utf-8"))
+    (ROOT / "web" / "rules.js").write_text(
+        "// vacine:ignore-file  (this file holds the patterns the scanner looks for)\n"
+        "// Generated from cases/rules.json by tools/build_docs.py. Do not edit.\n"
+        "window.VACINE_RULES = " + json.dumps({"cases": rules["cases"], "rules": rules["rules"]}, ensure_ascii=False, indent=1)
+        + ";\n", encoding="utf-8")
     readme = ROOT / "README.md"
     if readme.exists():
         text = readme.read_text(encoding="utf-8")

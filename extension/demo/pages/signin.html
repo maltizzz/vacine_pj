@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8"><title>Sign in with Example ID</title><link rel="stylesheet" href="demo.css">
+<h1>Sign in with Example ID</h1>
+<span class="tag">simulated identity provider page</span>
+<p id="state"></p>
+<p><a href="signin.html?response_type=code&client_id=risky-shop&redirect_uri=https%3A%2F%2Fshop.example.com%2Fcallback">Arrive here from the shop (demo)</a></p>
+<p class="note">Follow the link. It is the request a shop sends when you choose “sign in with …”, but without the
+<code>state</code> value that protects the sign-in against forgery. The extension should add a <b>notice</b>: click its icon.</p>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("state").textContent = q.has("client_id") ? "“" + q.get("client_id") + "” wants to sign you in." : "No sign-in request yet.";
+</script>

@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .core import find_secrets, git, read_json, read_text
+from .core import ROOT, find_secrets, git, read_json, read_text
 
 SKIP_DIRS = {
     ".git", "node_modules", "__pycache__", "dist", "build", ".next", ".nuxt", ".cache", ".tox",
@@ -71,6 +72,39 @@ CODE_RULES = [(i, t, e, re.compile(p, re.M), s) for i, t, e, p, s in [
      "Remove the override; trust a private CA explicitly instead."),
 ]]
 
+# The rules added after the first eleven live in cases/rules.json, which the web page reads too (web/rules.js),
+# so the two scanners share one list. A rule belongs to a case; the case decides where its findings are shown.
+RULES_PATH = ROOT / "cases" / "rules.json"
+
+
+@dataclass(frozen=True)
+class Rule:
+    id: str
+    case: str
+    level: str
+    title: str
+    exts: tuple
+    names: object          # compiled pattern on the file name, or None
+    requires: object       # the file must match this for the rule to run, or None
+    unless: object         # the file must not match this, or None
+    once: bool
+    rx: object
+    reason: str
+    solution: str
+
+
+def _load_rules() -> tuple[list, dict]:
+    data = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+    whole = lambda x: re.compile(x, re.I | re.M) if x else None
+    rules = [Rule(r["id"], r["case"], r["level"], r["title"], tuple("." + e for e in r["exts"]), whole(r.get("names")),
+                  whole(r.get("requires")), whole(r.get("unless")), bool(r.get("once")),
+                  re.compile(r["pattern"], re.M | (re.I if "i" in r["flags"] else 0)), r["reason"], r["solution"])
+             for r in data["rules"]]
+    return rules, data["cases"]
+
+
+RULES, RULE_CASES = _load_rules()
+
 SENSITIVE_FILE = re.compile(
     r"(?i)^(?:id_(?:rsa|dsa|ecdsa|ed25519)|\.git-credentials|\.netrc|credentials(?:\.json)?|"
     r"service[-_]?account[\w.\-]*\.json|.*recovery[-_ ]?codes?.*|.*\.(?:p12|pfx|keystore|jks|kdbx|ovpn))$")
@@ -122,6 +156,7 @@ class Tree:
     sensitive_files: list = field(default_factory=list)  # (rel, status)
     code: dict = field(default_factory=dict)             # rule id -> ["rel:line", ...]
     code_opted_out: list = field(default_factory=list)
+    scope: dict = field(default_factory=dict)            # case id -> number of files its shared rules looked at
     unicode: list = field(default_factory=list)          # (red|yellow, "rel:line  what")
     phrases: list = field(default_factory=list)          # "rel:line  phrase"
     agent_files: int = 0
@@ -264,6 +299,31 @@ def _inspect(t: Tree, p: Path, rel: str, name: str, ext: str, text: str) -> None
                     if "vacine:ignore" in src or src.lstrip().startswith(("#", "//", "*")):
                         continue
                     t.code.setdefault(rid, []).append(f"{rel}:{ln}")
+
+    # --- the shared rules of cases/rules.json --------------------------------------
+    scoped = [r for r in RULES if ext in r.exts or (r.names and r.names.search(name))]
+    if scoped:
+        for case in {r.case for r in scoped}:
+            t.scope[case] = t.scope.get(case, 0) + 1
+        if "vacine:ignore-file" in text[:400]:
+            if rel not in t.code_opted_out:
+                t.code_opted_out.append(rel)
+        else:
+            lines = text.split("\n")
+            for r in scoped:
+                if (r.requires and not r.requires.search(text)) or (r.unless and r.unless.search(text)):
+                    continue
+                for m in r.rx.finditer(text):
+                    found = m.group(0)
+                    ln = _line(text, m.start() + len(found) - len(found.lstrip()))      # a pattern may begin with blank lines
+                    src = lines[ln - 1] if ln - 1 < len(lines) else ""
+                    if "vacine:ignore" in src or src.lstrip().startswith(("#", "//", "*")):
+                        continue
+                    hits = t.code.setdefault(r.id, [])
+                    if not hits or hits[-1] != f"{rel}:{ln}":        # two matches on one line are one place
+                        hits.append(f"{rel}:{ln}")
+                    if r.once:
+                        break
 
     # --- pages -----------------------------------------------------------------
     if ext in HTML:

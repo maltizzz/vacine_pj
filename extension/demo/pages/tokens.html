@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><title>Member area</title><link rel="stylesheet" href="demo.css">
+<h1>Member area</h1>
+<span class="tag">simulated site that keeps an unsigned token</span>
+<p>This page has just stored a sign-in token for this tab that says <code>alg: none</code>: it carries no signature,
+so nothing proves who issued it.</p>
+<p class="note">The extension should <b>warn</b> within a second or two. The token is made up on the spot from the text
+“demo” and removed when you leave the page.</p>
+<script>
+  const part = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  sessionStorage.setItem("session", part({ alg: "none", typ: "JWT" }) + "." + part({ sub: "demo", role: "admin" }) + ".");
+  addEventListener("pagehide", () => sessionStorage.removeItem("session"));
+</script>

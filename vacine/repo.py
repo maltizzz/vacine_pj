@@ -11,9 +11,34 @@ from pathlib import Path
 from . import core
 from .core import (GREEN, HOME, RED, SECRET_RULES, SENSITIVE_NAME, YELLOW, Finding, looks_real, mask, ok, read_json,
                    read_text, skipped, tilde)
-from .tree import CODE_RULES, Tree
+from .tree import CODE_RULES, RULE_CASES, RULES, Tree
 
 NO_FOLDER = "No folder was selected, so there was nothing to read."
+
+
+# ------------------------------------------- the shared rules (cases/rules.json)
+
+def rule_findings(case: str, tree: Tree) -> list:
+    """One finding per rule of the case that matched somewhere."""
+    return [Finding(r.level, f"{r.title}: {len(tree.code[r.id])} place(s)", r.reason, tree.code[r.id], r.solution)
+            for r in RULES if r.case == case and tree.code.get(r.id)]
+
+
+def rule_case(case: str):
+    """The check of a case that consists of shared rules only."""
+    words = RULE_CASES[case]
+
+    def check(tree: Tree) -> list:
+        if tree.root is None:
+            return [skipped(words["scope"], NO_FOLDER)]
+        out = rule_findings(case, tree)
+        if not out:
+            looked = tree.scope.get(case, 0)
+            if not looked:
+                return [skipped(words["scope"], words["absent"])]
+            out.append(ok(words["clean"], f"{looked} file(s) were checked."))
+        return out
+    return check
 
 
 # ------------------------------------------------------------------ secrets
@@ -255,6 +280,7 @@ def supply_chain(tree: Tree) -> list:
                                "Every install on this machine consults an additional or unverified index.",
                                [f"{tilde(conf)}  {k} = {v}" for k, v in bad],
                                "Remove the setting unless you operate that index."))
+    out += rule_findings("supply-chain", tree)
     if not out:
         out.append(skipped("Dependencies", "No package manifests, requirements files or workflows were found in the scanned folder."))
     return out
@@ -272,6 +298,7 @@ def insecure_code(tree: Tree) -> list:
             out.append(Finding(YELLOW, f"{title}: {len(hits)} place(s)",
                                "Pattern match only; whether it is exploitable depends on where the value comes from.",
                                hits, solution))
+    out += rule_findings("insecure-code", tree)
     if not out:
         if tree.files == 0:
             return [skipped("Source code", "No source files were found.")]

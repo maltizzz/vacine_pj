@@ -6,6 +6,7 @@
   http://127.0.0.1:8378      the "attacker" (a different host, so the browser treats it as another site);
                              it throws away whatever it receives and only prints how many bytes arrived.
 """
+import hashlib
 import sys
 import threading
 from functools import partial
@@ -19,6 +20,19 @@ SITE_PORT, SINK_PORT = 8377, 8378
 class Site(SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+    def do_GET(self):
+        # leak.html shows a page that ships a secret key. The key is made up here, so no file of the demo holds one.
+        if self.path.split("?")[0] == "/leak.html":
+            key = "sk_live_" + hashlib.sha256(b"vacine-demo-page-key").hexdigest()[:28]
+            body = (PAGES / "leak.html").read_text(encoding="utf-8").replace("__DEMO_KEY__", key).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
     def do_POST(self):                      # the shop's own, first-party endpoint
         self.rfile.read(int(self.headers.get("Content-Length", 0)))

@@ -58,6 +58,24 @@ class DemoProject(unittest.TestCase):
     def test_web_skimming(self):
         self.assertEqual(level(repo.web_skimming(self.tree)), core.RED)
 
+    def test_every_shared_rule_fires_on_the_demo(self):
+        silent = [r.id for r in tree.RULES if not self.tree.code.get(r.id)]
+        self.assertEqual(silent, [], "the demo project has no example for these rules")
+
+    def test_new_cases(self):
+        lights = {c: level(engine.CHECKS[c](self.tree))
+                  for c in ("access-control", "auth-tokens", "ai-apps", "cloud-containers", "debug-surfaces")}
+        self.assertEqual(lights, {"access-control": core.YELLOW, "auth-tokens": core.RED, "ai-apps": core.RED,
+                                  "cloud-containers": core.RED, "debug-surfaces": core.RED})
+        reds = " | ".join(f.title for c in lights for f in engine.CHECKS[c](self.tree) if f.level == core.RED)
+        for expected in ("alg: none", "guessable secret", "privileged", "Docker socket", "cluster-admin",
+                         "open to the whole internet", "Default password", "built into the page"):
+            self.assertIn(expected, reds)
+
+    def test_one_line_is_one_place(self):
+        socket = next(f for f in engine.CHECKS["cloud-containers"](self.tree) if "Docker socket" in f.title)
+        self.assertEqual(len(socket.evidence), len(set(socket.evidence)))
+
 
 class CleanProject(unittest.TestCase):
     def test_clean_folder_is_green(self):
@@ -70,6 +88,26 @@ class CleanProject(unittest.TestCase):
             self.assertEqual(level(repo.secrets(t)), core.GREEN)
             self.assertEqual(level(repo.insecure_code(t)), core.GREEN)
             self.assertEqual(level(repo.web_skimming(t)), core.GREEN)
+
+    def test_hardened_configuration_is_green(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "Dockerfile").write_text("FROM python:3.12-slim\nRUN pip install flask==3.0.0\nUSER app\n")
+            (root / "docker-compose.yml").write_text(
+                'services:\n  db:\n    image: postgres:16\n    ports:\n      - "127.0.0.1:5432:5432"\n'
+                "    environment:\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n")
+            (root / "pod.yaml").write_text(
+                "apiVersion: v1\nkind: Pod\nspec:\n  containers:\n    - name: a\n      securityContext:\n"
+                "        allowPrivilegeEscalation: false\n        capabilities:\n          drop:\n            - ALL\n")
+            (root / "auth.py").write_text("import jwt\n\ndef who(token, key):\n    return jwt.decode(token, key, algorithms=['RS256'])\n")
+            t = tree.scan(root)
+            for case in ("access-control", "auth-tokens", "ai-apps", "cloud-containers", "debug-surfaces"):
+                self.assertEqual(level(engine.CHECKS[case](t)), core.GREEN, case)
+
+    def test_folder_without_container_files_is_not_checked(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "notes.md").write_text("# notes\n")
+            self.assertEqual(level(engine.CHECKS["cloud-containers"](tree.scan(Path(d)))), core.SKIP)
 
 
 class SecretRules(unittest.TestCase):
@@ -127,6 +165,18 @@ class Server(unittest.TestCase):
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+
+class SharedRules(unittest.TestCase):
+    def test_the_web_page_has_the_same_rules(self):
+        rules = json.loads(tree.RULES_PATH.read_text(encoding="utf-8"))
+        page = (core.ROOT / "web" / "rules.js").read_text(encoding="utf-8")
+        shipped = json.loads(page[page.index("{"):page.rindex("}") + 1])
+        self.assertEqual(shipped["rules"], rules["rules"], "run tools/build_docs.py after editing cases/rules.json")
+
+    def test_every_rule_belongs_to_a_case_of_the_catalog(self):
+        ids = {c["id"] for c in engine.catalog()}
+        self.assertEqual({r.case for r in tree.RULES} - ids, set())
 
 
 class Catalog(unittest.TestCase):

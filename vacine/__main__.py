@@ -15,7 +15,7 @@ from .engine import Scan, render_text
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="vacine",
-        description="Check this machine and a folder against 14 common attack cases. Local and read-only.")
+        description="Check this machine and a folder against 19 common attack cases. Local and read-only.")
     ap.add_argument("folder", nargs="?", help="folder to inspect (default: the current directory)")
     ap.add_argument("--machine-only", action="store_true", help="skip the folder; check only the machine")
     ap.add_argument("--demo", action="store_true", help="create a deliberately unsafe sample project and scan that")

@@ -29,9 +29,11 @@ from e2e_extension import Chrome  # noqa: E402
 from vacine import core, demo, repo, tree  # noqa: E402
 from vacine.server import serve  # noqa: E402
 
+NEW_CASES = ("access-control", "auth-tokens", "ai-apps", "cloud-containers", "debug-surfaces")   # shared rules only
 FOLDER_CASES = {"secrets": repo.secrets, "supply-chain": repo.supply_chain, "insecure-code": repo.insecure_code,
-                "ai-agents": repo.ai_agents, "web-skimming": repo.web_skimming}
-EXACT = ("secrets", "insecure-code", "web-skimming")      # no machine-level part: titles must match one for one
+                "ai-agents": repo.ai_agents, "web-skimming": repo.web_skimming,
+                **{c: repo.rule_case(c) for c in NEW_CASES}}
+EXACT = ("secrets", "insecure-code", "web-skimming") + NEW_CASES      # no machine-level part: titles must match one for one
 
 LOAD_INTO_BROWSER = """
 (async (files) => {
@@ -191,7 +193,7 @@ def main() -> int:
         f = chrome.open((ROOT / "web" / "index.html").as_uri())
         time.sleep(0.8)
         check("opened as a plain file: page runs under its own content-security-policy",
-              chrome.js(f, "typeof VacineScan === 'object' && VACINE_CATALOG.length === 14 && !document.getElementById('welcome').hidden"))
+              chrome.js(f, "typeof VacineScan === 'object' && VACINE_CATALOG.length === 19 && VACINE_RULES.rules.length > 40 && !document.getElementById('welcome').hidden"))
 
         # ---------------------------------------------------------- desktop mode
         httpd, url = serve(project.parent, scan_now=False)

@@ -32,6 +32,10 @@ Scanner (`python3 -m vacine`):
 - .env files that .gitignore does not cover
 - Sensitive file names (private keys, key stores, recovery codes)
 
+Browser extension (Vacine Watch):
+
+- A secret key visible in the page's own scripts
+
 ## Sources
 
 Collected by web search on 2026-12-23. Figures quoted above come from these pages or from press coverage of them and were not checked against the full primary reports; confirm before citing.
