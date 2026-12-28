@@ -1,5 +1,5 @@
-"""Regenerates data/cases/NN-<id>.md, the case table in data/docs/REFERENCE.md, and the web page's catalog.js and
-rules.js, from data/cases/catalog.json and data/cases/rules.json."""
+"""Regenerates data/cases/NN-<id>.md, the case tables in README.md and data/docs/REFERENCE.md, and the web page's
+catalog.js and rules.js, from data/cases/catalog.json and data/cases/rules.json."""
 import json
 import re
 from pathlib import Path
@@ -33,11 +33,21 @@ def case_doc(n, c):
     return "\n".join(parts)
 
 
-def table():
+# Cases about computer settings: the web page shows them only when it is started from the Python scanner.
+# Keep in step with the `machineOnly` entries of CHECKS in main/web/scan.js.
+MACHINE_ONLY = {"phishing", "malware", "unpatched", "credentials", "exposed-services", "browser-extensions", "physical"}
+
+
+def table(links="../cases/", products=False):
+    """The case table. `products` names the two products (for the README) instead of scanner and extension."""
     rows = ["| # | Case | Root causes | Solutions | Checked by |", "|---|---|---|---|---|"]
     for n, c in enumerate(CAT["cases"], 1):
-        by = " + ".join(x for x, has in (("scanner", c["scanner_checks"]), ("extension", c["extension_checks"])) if has)
-        rows.append(f"| {n} | [{c['name']}](../cases/{n:02d}-{c['id']}.md) | {'; '.join(c['root_causes'][:2])} | "
+        if products:
+            page = "web page \\*" if c["id"] in MACHINE_ONLY else "web page"
+            by = " + ".join(x for x, has in ((page, c["scanner_checks"]), ("Vacine Watch", c["extension_checks"])) if has)
+        else:
+            by = " + ".join(x for x, has in (("scanner", c["scanner_checks"]), ("extension", c["extension_checks"])) if has)
+        rows.append(f"| {n} | [{c['name']}]({links}{n:02d}-{c['id']}.md) | {'; '.join(c['root_causes'][:2])} | "
                     f"{'; '.join(c['solutions'][:2])} | {by} |")
     return "\n".join(rows)
 
@@ -60,13 +70,14 @@ def main():
         "// Generated from data/cases/rules.json by functions/tools/build_docs.py. Do not edit.\n"
         "window.VACINE_RULES = " + json.dumps({"cases": rules["cases"], "rules": rules["rules"]}, ensure_ascii=False, indent=1)
         + ";\n", encoding="utf-8")
-    readme = ROOT / "data" / "docs" / "REFERENCE.md"
-    if readme.exists():
-        text = readme.read_text(encoding="utf-8")
-        text = re.sub(r"(<!-- cases:start -->\n).*?(<!-- cases:end -->)", lambda m: m.group(1) + table() + "\n" + m.group(2),
-                      text, flags=re.S)
-        readme.write_text(text, encoding="utf-8")
-    print(f"wrote {len(CAT['cases'])} case documents, the reference table, catalog.js and rules.js")
+    for doc, rows in ((ROOT / "README.md", table("data/cases/", products=True)),
+                      (ROOT / "data" / "docs" / "REFERENCE.md", table())):
+        if doc.exists():
+            text = doc.read_text(encoding="utf-8")
+            text = re.sub(r"(<!-- cases:start -->\n).*?(<!-- cases:end -->)", lambda m: m.group(1) + rows + "\n" + m.group(2),
+                          text, flags=re.S)
+            doc.write_text(text, encoding="utf-8")
+    print(f"wrote {len(CAT['cases'])} case documents, the two case tables, catalog.js and rules.js")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 {
-  "_note": "Single source of truth for the case catalog. data/cases/*.md and the case table in data/docs/REFERENCE.md are generated from this file by functions/tools/build_docs.py. The scanner UI reads it too.",
+  "_note": "Single source of truth for the case catalog. data/cases/*.md and the case tables in README.md and data/docs/REFERENCE.md are generated from this file by functions/tools/build_docs.py. The scanner UI reads it too.",
   "researched": "2026-12-23",
   "cases": [
     {
